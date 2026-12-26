@@ -47,6 +47,51 @@ static BOOL UsingMagicMouse(NSEvent *e) {
 @end
 
 
+// Keep the position visible even when a long filename has to be shortened.
+@interface DYSlideCaption : NSView
+- (void)showFilename:(NSString *)filename index:(NSUInteger)index count:(NSUInteger)count;
+@end
+
+@implementation DYSlideCaption {
+	NSTextField *_name, *_position;
+}
+
+- (instancetype)initWithFrame:(NSRect)frame {
+	if ((self = [super initWithFrame:frame])) {
+		self.hidden = YES;
+		self.wantsLayer = YES;
+		self.layer.backgroundColor = [NSColor colorWithWhite:0 alpha:.64].CGColor;
+		self.layer.cornerRadius = 7;
+		_name = [NSTextField labelWithString:@""];
+		_name.font = [NSFont systemFontOfSize:13 weight:NSFontWeightMedium];
+		_name.textColor = NSColor.whiteColor;
+		_name.lineBreakMode = NSLineBreakByTruncatingMiddle;
+		_position = [NSTextField labelWithString:@""];
+		_position.font = [NSFont monospacedDigitSystemFontOfSize:12 weight:NSFontWeightRegular];
+		_position.textColor = [NSColor colorWithWhite:1 alpha:.8];
+		[self addSubview:_name];
+		[self addSubview:_position];
+	}
+	return self;
+}
+
+- (NSView *)hitTest:(NSPoint)point { return nil; }
+
+- (void)showFilename:(NSString *)filename index:(NSUInteger)index count:(NSUInteger)count {
+	_name.stringValue = filename;
+	_position.stringValue = [NSString stringWithFormat:@"%lu / %lu", index + 1, count];
+	[_name sizeToFit];
+	[_position sizeToFit];
+	NSSize available = self.superview.bounds.size;
+	CGFloat fixedWidth = NSWidth(_position.frame) + 32;
+	CGFloat width = MIN(NSWidth(_name.frame), MAX(0, available.width - 24 - fixedWidth));
+	self.frame = NSMakeRect(12, available.height - 42, width + fixedWidth, 30);
+	_name.frame = NSMakeRect(10, 7, width, 17);
+	[_position setFrameOrigin:NSMakePoint(width + 22, 8)];
+	self.hidden = NO;
+}
+@end
+
 @interface SlideshowWindow () <DYFileWatcherDelegate, DYImageViewDelegate>
 @property (nonatomic, copy) NSComparator comparator;
 
@@ -68,6 +113,8 @@ static BOOL UsingMagicMouse(NSEvent *e) {
 	NSMutableSet * __strong *cats;
 	DYImageView *imgView;
 	NSTextField *infoFld, *catsFld; BOOL hideInfoFld, moreExif;
+	DYSlideCaption *caption;
+	BOOL hideCaption;
 	NSTextView *exifFld;
 	
 	DYImageCache *imgCache;
@@ -158,6 +205,8 @@ static BOOL UsingMagicMouse(NSEvent *e) {
 	catsFld.bezeled = NO;
 	catsFld.editable = NO; // **
 	catsFld.hidden = YES;
+	caption = [[DYSlideCaption alloc] initWithFrame:NSZeroRect];
+	[imgView addSubview:caption];
 	
 	NSSize s = imgView.bounds.size;
 	NSScrollView *sv = [[NSScrollView alloc] initWithFrame:NSMakeRect(s.width-360,0,360,s.height-20)];
@@ -358,6 +407,7 @@ static NSSize BoundingSizeForScreen(NSScreen *screen) {
 
 - (void)cleanUp {
 	[_fileWatcher stop];
+	caption.hidden = YES;
 	lastIndex = currentIndex;
 	if (currentIndex != NSNotFound) {
 		currentIndex = NSNotFound;
@@ -409,6 +459,7 @@ static NSSize BoundingSizeForScreen(NSScreen *screen) {
 		if (startIndex == NSNotFound) startIndex = 0;
 	}
 	currentIndex = startIndex;
+	hideCaption = NO;
 	[self setTimer:timerIntvl]; // reset the timer, in case running
 	if (helpFld) helpFld.hidden = YES;
 	exifFld.string = @"";
@@ -571,6 +622,7 @@ scheduledTimerWithTimeInterval:timerIntvl
 }
 
 - (void)imgViewResized:(id)obj {
+	[self updateCaption];
 	[self performSelectorOnMainThread:@selector(updateInfoFld) withObject:nil waitUntilDone:NO];
 }
 
@@ -680,6 +732,7 @@ scheduledTimerWithTimeInterval:timerIntvl
 		catsFld.hidden = YES;
 		infoFld.hidden = NO;
 		infoFld.stringValue = NSLocalizedString(@"End of slideshow (last file was deleted)", @"");
+		caption.hidden = YES;
 		[infoFld sizeToFit];
 		exifFld.string = @"";
 		imgView.image = nil;
@@ -1034,6 +1087,10 @@ scheduledTimerWithTimeInterval:timerIntvl
 				[NSUserDefaults.standardUserDefaults setInteger:infoFldVisible forKey:@"DYSlideshowWindowVisibleFields"];
 			}
 			break;
+		case 'n':
+			hideCaption = !hideCaption;
+			[self updateCaption];
+			break;
 		case 'p':
 			if (infoFld.hidden) {
 				infoFld.hidden = NO;
@@ -1334,8 +1391,10 @@ scheduledTimerWithTimeInterval:timerIntvl
 	}
 	if (current)
 		[self displayImage]; // reload at the current index
-	else
+	else {
+		[self updateCaption];
 		[self updateInfoFld];
+	}
 }
 
 - (void)insertFile:(NSString *)s atIndex:(NSUInteger)idx {
@@ -1364,10 +1423,21 @@ scheduledTimerWithTimeInterval:timerIntvl
 
 - (void)updateForAddedFiles {
 	// check if we're in trashMode
+	[self updateCaption];
 	if (imgView.image == nil)
 		[self redisplayImage];
 	else
 		[self updateInfoFld];
+}
+
+- (void)updateCaption {
+	if (currentIndex >= filenames.count || hideCaption) {
+		caption.hidden = YES;
+	} else {
+		[caption showFilename:filenames[currentIndex].lastPathComponent index:currentIndex count:filenames.count];
+	}
+	CGFloat top = caption.hidden ? NSHeight(imgView.bounds) : NSMinY(caption.frame) - 6;
+	[catsFld setFrameOrigin:NSMakePoint(caption.hidden ? 0 : 12, top - NSHeight(catsFld.frame))];
 }
 
 #pragma mark cat methods
@@ -1386,6 +1456,7 @@ scheduledTimerWithTimeInterval:timerIntvl
 	} else {
 		catsFld.hidden = YES;
 	}
+	[self updateCaption];
 }
 
 - (void)assignCat:(short int)n toggle:(BOOL)toggle{
