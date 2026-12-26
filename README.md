@@ -18,6 +18,21 @@ but it's modern!
 
 Enjoy!
 
+## Slideshow controls
+
+Each slideshow starts at Zoom to Fit. The top-left caption shows the
+filename and position in the slideshow. Press `N` to hide or show it.
+
+- Hold the left mouse button for 1:1 or Shift-click and hold for 2×.
+  Drag to pan and use the arrow keys to compare the same spot across
+  photos. Release to fit again.
+- Move to the right edge for photo details, including RAW metadata from macOS.
+- Move to the top edge to browse thumbnails and click one to jump to that
+  photo. Full-screen mode reserves the top edge for the filmstrip. The
+  menu bar returns when you leave full-screen viewing.
+
+See the [testing guide](Tests/README.md) for checks and pull request notes.
+
 ## Localization
 
 If anyone wants to help translate to any currently supported or new languages,
