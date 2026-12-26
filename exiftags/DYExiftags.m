@@ -10,6 +10,7 @@
 #import "DYExiftags.h"
 #import "DYCarbonGoodies.h"
 #import "dcraw.h"
+@import ImageIO;
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -90,19 +91,104 @@ static void appendprops(NSMutableString *result, unsigned char *data, int len, B
 }
 
 
+static NSDictionary *ImageProperties(NSString *path) {
+	NSURL *url = [NSURL fileURLWithPath:path isDirectory:NO];
+	NSDictionary *options = @{(__bridge NSString *)kCGImageSourceShouldCache: @NO};
+	CGImageSourceRef source = CGImageSourceCreateWithURL((__bridge CFURLRef)url, (__bridge CFDictionaryRef)options);
+	if (!source) return nil;
+	size_t index = CGImageSourceGetPrimaryImageIndex(source);
+	NSDictionary *properties = CFBridgingRelease(CGImageSourceCopyPropertiesAtIndex(source, index, (__bridge CFDictionaryRef)options));
+	CFRelease(source);
+	return properties;
+}
+
+static NSString *TrimmedTag(id value) {
+	if (![value isKindOfClass:NSString.class]) return nil;
+	return [value stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+}
+
+static NSString *ShutterTime(double seconds) {
+	if (seconds >= 1) return [NSString stringWithFormat:@"%gs", seconds];
+	// Longer exposures like 0.8 s aren't well represented by rounding 1/t.
+	for (int n = 1; n <= 9; n++) {
+		double d = round(n / seconds);
+		if (fabs(n / d - seconds) < seconds * 0.001)
+			return [NSString stringWithFormat:@"%d/%.0fs", n, d];
+	}
+	return [NSString stringWithFormat:@"1/%.0fs", 1 / seconds];
+}
+
 @implementation DYExiftags
+
++ (NSArray<NSArray<NSString *> *> *)summaryForFile:(NSString *)path {
+	return [self summaryForProperties:ImageProperties(path)];
+}
+
++ (NSArray<NSArray<NSString *> *> *)summaryForProperties:(NSDictionary *)properties {
+	NSDictionary *exif = properties[(__bridge NSString *)kCGImagePropertyExifDictionary];
+	NSDictionary *tiff = properties[(__bridge NSString *)kCGImagePropertyTIFFDictionary];
+	NSDictionary *aux = properties[(__bridge NSString *)kCGImagePropertyExifAuxDictionary];
+	NSDictionary *dng = properties[(__bridge NSString *)kCGImagePropertyDNGDictionary];
+	NSMutableArray *fields = [NSMutableArray array];
+	NSString *make = TrimmedTag(tiff[(__bridge NSString *)kCGImagePropertyTIFFMake]);
+	NSString *model = TrimmedTag(tiff[(__bridge NSString *)kCGImagePropertyTIFFModel]) ?:
+		TrimmedTag(dng[(__bridge NSString *)kCGImagePropertyDNGUniqueCameraModel]);
+	NSString *camera = model.length ? model : make;
+	if (make.length && model.length && ![model.lowercaseString hasPrefix:make.lowercaseString])
+		camera = [NSString stringWithFormat:@"%@ %@", make, model];
+	if (camera.length) [fields addObject:@[NSLocalizedString(@"Camera", @""), camera]];
+	NSString *lens = TrimmedTag(exif[(__bridge NSString *)kCGImagePropertyExifLensModel]) ?:
+		TrimmedTag(aux[(__bridge NSString *)kCGImagePropertyExifAuxLensModel]);
+	if (lens.length) [fields addObject:@[NSLocalizedString(@"Lens", @""), lens]];
+
+	double focal = [exif[(__bridge NSString *)kCGImagePropertyExifFocalLength] doubleValue];
+	double equivalent = [exif[(__bridge NSString *)kCGImagePropertyExifFocalLenIn35mmFilm] doubleValue];
+	if (focal > 0)
+		[fields addObject:@[NSLocalizedStringWithDefaultValue(@"FocalLength", @"EXIF", NSBundle.mainBundle, @"Focal length", @""), [NSString stringWithFormat:@"%g mm", focal]]];
+	if (equivalent > 0)
+		[fields addObject:@[NSLocalizedString(@"35 mm equivalent", @""), [NSString stringWithFormat:@"%g mm", equivalent]]];
+	double aperture = [exif[(__bridge NSString *)kCGImagePropertyExifFNumber] doubleValue];
+	if (aperture > 0)
+		[fields addObject:@[NSLocalizedString(@"Aperture", @""), [NSString stringWithFormat:@"f/%.1f", aperture]]];
+	NSNumber *speed = exif[(__bridge NSString *)kCGImagePropertyExifShutterSpeedValue];
+	double seconds = [exif[(__bridge NSString *)kCGImagePropertyExifExposureTime] doubleValue];
+	if (seconds <= 0 && speed) seconds = exp2(-speed.doubleValue);
+	if (seconds > 0 && isfinite(seconds))
+		[fields addObject:@[NSLocalizedString(@"Shutter speed", @""), ShutterTime(seconds)]];
+
+	id iso = exif[(__bridge NSString *)kCGImagePropertyExifISOSpeedRatings];
+	if ([iso isKindOfClass:NSArray.class]) iso = [iso componentsJoinedByString:@", "];
+	if (![iso description].length) iso = exif[(__bridge NSString *)kCGImagePropertyExifISOSpeed];
+	if (iso) [fields addObject:@[@"ISO", [iso description]]];
+	NSNumber *bias = exif[(__bridge NSString *)kCGImagePropertyExifExposureBiasValue];
+	if (bias)
+		[fields addObject:@[NSLocalizedString(@"Exposure bias", @""), [NSString stringWithFormat:@"%+.1f EV", bias.doubleValue]]];
+	NSNumber *metering = exif[(__bridge NSString *)kCGImagePropertyExifMeteringMode];
+	if (metering) {
+		NSDictionary *modes = @{@0: NSLocalizedString(@"Unknown", @""), @1: NSLocalizedString(@"Average", @"Metering"),
+			@2: NSLocalizedString(@"Center-weighted average", @""), @3: NSLocalizedString(@"Spot", @"Metering"),
+			@4: NSLocalizedString(@"Multi-spot", @""), @5: NSLocalizedString(@"Pattern", @"Metering"),
+			@6: NSLocalizedString(@"Partial", @"Metering"), @255: NSLocalizedString(@"Other", @"")};
+		[fields addObject:@[NSLocalizedStringWithDefaultValue(@"MeteringMode", @"EXIF", NSBundle.mainBundle, @"Metering mode", @""), modes[metering] ?: metering.description]];
+	}
+	NSNumber *balance = exif[(__bridge NSString *)kCGImagePropertyExifWhiteBalance];
+	if (balance) {
+		NSDictionary *modes = @{@0: NSLocalizedString(@"Auto", @"White balance"), @1: NSLocalizedString(@"Manual", @"White balance")};
+		[fields addObject:@[NSLocalizedStringWithDefaultValue(@"WhiteBalance", @"EXIF", NSBundle.mainBundle, @"White balance", @""), modes[balance] ?: balance.description]];
+	}
+	NSNumber *width = properties[(__bridge NSString *)kCGImagePropertyPixelWidth] ?: exif[(__bridge NSString *)kCGImagePropertyExifPixelXDimension];
+	NSNumber *height = properties[(__bridge NSString *)kCGImagePropertyPixelHeight] ?: exif[(__bridge NSString *)kCGImagePropertyExifPixelYDimension];
+	if (width.integerValue > 0 && height.integerValue > 0)
+		[fields addObject:@[NSLocalizedString(@"Dimensions", @""), [NSString stringWithFormat:@"%@ × %@ px", width, height]]];
+	NSString *date = TrimmedTag(exif[(__bridge NSString *)kCGImagePropertyExifDateTimeOriginal]);
+	if (date.length) [fields addObject:@[NSLocalizedString(@"Date taken", @""), date]];
+	return fields;
+}
 
 + (NSString *)tagsForFile:(NSString *)aPath moreTags:(BOOL)showMore {
 	NSMutableString *result = [NSMutableString stringWithCapacity:100];
 	NSString *extension = aPath.pathExtension.lowercaseString;
-	if (IsRaw(extension)) {
-		int len;
-		unsigned char *data = CopyExifDataFromRawFile(aPath.fileSystemRepresentation, &len);
-		if (data) {
-			appendprops(result, data, len, showMore);
-			free(data);
-		}
-	} else if (IsHeif(extension)) {
+	if (IsHeif(extension)) {
 		FILE * f;
 		if ((f = fopen(aPath.fileSystemRepresentation, "rb")) == NULL) return nil;
 		int len = 0;
@@ -158,6 +244,23 @@ static void appendprops(NSMutableString *result, unsigned char *data, int len, B
 			[result insertString:NSLocalizedString(@"Progressive JPEG file\n", @"") atIndex:0];
 		jpeg_destroy_decompress(&srcinfo);
 		fclose(input_file);
+	} else {
+		// Let ImageIO recognize RAW formats, including ones not known to dcraw.
+		NSDictionary *properties = ImageProperties(aPath);
+		for (NSArray *field in [self summaryForProperties:properties])
+			[result appendFormat:@"\t%@:\t%@\n", field[0], field[1]];
+		if (showMore) {
+			for (NSString *key in @[(__bridge NSString *)kCGImagePropertyTIFFDictionary, (__bridge NSString *)kCGImagePropertyExifDictionary]) {
+				NSDictionary *sectionTags = properties[key];
+				if (!sectionTags.count) continue;
+				[result appendFormat:@"\n%@\n", NSLocalizedStringFromTable(key, @"EXIF", @"")];
+				for (NSString *tag in [sectionTags.allKeys sortedArrayUsingSelector:@selector(compare:)]) {
+					id value = sectionTags[tag];
+					if ([value isKindOfClass:NSData.class]) continue;
+					[result appendFormat:@"\t%@:\t%@\n", NSLocalizedStringFromTable(tag, @"EXIF", @""), value];
+				}
+			}
+		}
 	}
 	[result insertString:@"\n" atIndex:0];
 	return result;
@@ -193,8 +296,9 @@ static unsigned short ExifOrientationForFile(FILE * f, BOOL isJpeg) {
 		if (f == NULL) return 0;
 		z = ExifOrientationForFile(f, isJpeg);
 		fclose(f);
-	} else if (IsRaw(ext)) {
-		z = ExifOrientationFromRawFile(aPath.fileSystemRepresentation);
+	} else {
+		z = [ImageProperties(aPath)[(__bridge NSString *)kCGImagePropertyOrientation] unsignedShortValue];
+		if (!z && IsRaw(ext)) z = ExifOrientationFromRawFile(aPath.fileSystemRepresentation);
 	}
 	return z;
 }

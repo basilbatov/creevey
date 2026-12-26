@@ -16,6 +16,8 @@ typedef NS_ENUM(char, DYExiftagsFileType) {
 };
 
 @interface DYExiftags : NSObject
+// Ordered pairs of localized labels and display values. Reads metadata only.
++ (NSArray<NSArray<NSString *> *> *)summaryForFile:(NSString *)path;
 + (NSString *)tagsForFile:(NSString *)aPath moreTags:(BOOL)showMore;
 + (unsigned short)orientationForFile:(NSString *)aPath;
 + (NSImage *)exifThumbForPath:(NSString *)path;
