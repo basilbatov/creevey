@@ -25,8 +25,8 @@
 	NSTimer *gifTimer;
 	NSArray *_webpFrameInfo; int _webpCurrentFrame; NSUInteger _webpFrameCount;
 	NSRect sourceRect, destRect;
-	float _zoom; // calculated zoom, relative to image.size
-	float zoomF;
+	float _zoom; // view points per unit of the (possibly downsampled) image
+	float zoomF; // backing pixels per original pixel, or zero for automatic sizing
 	NSPoint imageCenter; // the point in the image we want at the center of the screen
 }
 @synthesize image, scalesUp, showActualSize, imageFlipped=isImageFlipped, rotation;
@@ -54,11 +54,14 @@
 	[self calculateRectsAndSetNeedsDisplay];
 }
 
+- (void)viewDidChangeBackingProperties {
+	[super viewDidChangeBackingProperties];
+	[self calculateRectsAndSetNeedsDisplay];
+}
+
 - (float)currentZoom {
-	NSSize imgSize = image.size;
-	if (imgSize.width == _fullSize.width)
-		return _zoom;
-	return _zoom*imgSize.width/_fullSize.width;
+	if (!_fullSize.width) return 0;
+	return _zoom * (self.window.backingScaleFactor ?: 1) * image.size.width / _fullSize.width;
 }
 
 // calculate sourceRect and destRect (and _zoom)
@@ -94,11 +97,13 @@ static NSRect ZoomAlignedRect(NSRect r, float zoom, CGFloat backingScaleFactor) 
 		bSize.width = tmp;
 	}
 	NSSize destSize = bSize;
+	CGFloat backing = self.window.backingScaleFactor ?: 1;
+	NSSize actual = NSMakeSize(_fullSize.width / backing, _fullSize.height / backing);
 	// if showActualSize and scalesUp are both on, smaller images need to be scaled up (in the else clause), and bigger images should be shown with a default zoom of 1
-	if (zoomF || (showActualSize && !(scalesUp && _fullSize.width < bSize.width && _fullSize.height < bSize.height))) {
+	if (zoomF || (showActualSize && !(scalesUp && actual.width < bSize.width && actual.height < bSize.height))) {
 		// source size (for some subrect of the image)
 		NSSize imgSize = image.size;
-		float zoom = (zoomF ?: 1) * _fullSize.width / imgSize.width;
+		float zoom = (zoomF ?: 1) * actual.width / imgSize.width;
 		sourceRect.size = NSMakeSize(bSize.width/zoom, bSize.height/zoom);
 		if (sourceRect.size.width > imgSize.width) {
 			sourceRect.size.width = imgSize.width;
@@ -122,11 +127,11 @@ static NSRect ZoomAlignedRect(NSRect r, float zoom, CGFloat backingScaleFactor) 
 		sourceRect.size = image.size;
 		
 		if (!scalesUp
-			&& sourceRect.size.width <= bSize.width
-			&& sourceRect.size.height <= bSize.height)
+			&& actual.width <= bSize.width
+			&& actual.height <= bSize.height)
 		{
-			destSize = sourceRect.size;
-			_zoom = 1;
+			destSize = actual;
+			_zoom = actual.width / sourceRect.size.width;
 		} else {
 			float w_ratio = bSize.width/sourceRect.size.width;
 			float h_ratio = bSize.height/sourceRect.size.height;
@@ -146,15 +151,17 @@ static NSRect ZoomAlignedRect(NSRect r, float zoom, CGFloat backingScaleFactor) 
 	self.needsDisplay = YES;
 }
 
-- (NSAffineTransform *)drawingTransform {
-	NSSize b = self.bounds.size;
-	CGFloat centerX = b.width/2, centerY = b.height/2; // center of bounds rect
+- (NSAffineTransform *)transformAround:(NSPoint)center {
 	NSAffineTransform *transform = [NSAffineTransform transform];
-	[transform translateXBy:centerX yBy:centerY];
+	[transform translateXBy:center.x yBy:center.y];
 	if (rotation != 0) [transform rotateByDegrees:rotation];
 	if (isImageFlipped) [transform scaleXBy:-1 yBy:1];
-	[transform translateXBy:-centerX yBy:-centerY];
+	[transform translateXBy:-center.x yBy:-center.y];
 	return transform;
+}
+
+- (NSAffineTransform *)drawingTransform {
+	return [self transformAround:NSMakePoint(NSMidX(self.bounds), NSMidY(self.bounds))];
 }
 
 - (void)drawRect:(NSRect)rect {
@@ -259,7 +266,7 @@ static NSRect ZoomAlignedRect(NSRect r, float zoom, CGFloat backingScaleFactor) 
 
 - (void)setImage:(NSImage *)anImage withSize:(NSSize)aSize rotated:(int)degrees flipped:(BOOL)flipped zoomInfo:(DYImageViewZoomInfo *)zInfo {
 	image = anImage;
-	_fullSize = aSize;
+	_fullSize = aSize.width > 0 && aSize.height > 0 ? aSize : anImage.size;
 	_webpImageSource = nil;
 	_webpCurrentFrame = 0;
 	if (zInfo) {
@@ -323,6 +330,35 @@ static NSRect ZoomAlignedRect(NSRect r, float zoom, CGFloat backingScaleFactor) 
 		zoomF = 1;
 		[self calculateImageCenterAndSetNeedsDisplay];
 	}
+}
+
+// The loupe stores the position in the oriented photo's unit square. Never
+// derive it from the clamped crop when swapping a preview for the original.
+- (NSPoint)normalizeImagePoint:(NSPoint)point {
+	NSPoint unit = NSMakePoint(point.x / image.size.width, point.y / image.size.height);
+	return [[self transformAround:NSMakePoint(.5, .5)] transformPoint:unit];
+}
+
+- (BOOL)getNormalizedImagePoint:(NSPoint *)point atWindowPoint:(NSPoint)location {
+	if (!image || NSIsEmptyRect(destRect) || !_zoom) return NO;
+	NSPoint p = [self convertPointToImage:location];
+	if (!NSPointInRect(p, sourceRect)) return NO;
+	*point = [self normalizeImagePoint:p];
+	return YES;
+}
+
+- (NSPoint)normalizedImageCenter {
+	return [self normalizeImagePoint:MakeCenterPoint(sourceRect)];
+}
+
+- (void)zoomToScale:(float)scale atNormalizedPoint:(NSPoint)point {
+	NSAffineTransform *inverse = [self transformAround:NSMakePoint(.5, .5)];
+	[inverse invert];
+	NSPoint unit = [inverse transformPoint:point];
+	imageCenter = NSMakePoint(unit.x * image.size.width, unit.y * image.size.height);
+	zoomF = scale;
+	[self calculateRectsAndSetNeedsDisplay];
+	[NSCursor.closedHandCursor set];
 }
 
 - (void)zoomToFit {
@@ -412,8 +448,8 @@ static NSRect ZoomAlignedRect(NSRect r, float zoom, CGFloat backingScaleFactor) 
 	p.y -= destRect.origin.y;
 	// p is now the offset from the image's sourceRect.origin
 	NSPoint q = sourceRect.origin;
-	q.x += p.x/_zoom;
-	q.y += p.y/_zoom;
+	q.x += p.x * NSWidth(sourceRect) / NSWidth(destRect);
+	q.y += p.y * NSHeight(sourceRect) / NSHeight(destRect);
 	return q;
 }
 
@@ -421,7 +457,7 @@ static NSRect ZoomAlignedRect(NSRect r, float zoom, CGFloat backingScaleFactor) 
 	float xmax,ymax;
 	xmax = image.size.width - sourceRect.size.width;
 	ymax = image.size.height - sourceRect.size.height;
-	float zoom = zoomF ?: 1;
+	float zoom = _zoom;
 	if (xmax > 0 || ymax > 0) {
 		x /= zoom;
 		y /= zoom;
@@ -453,27 +489,6 @@ static NSRect ZoomAlignedRect(NSRect r, float zoom, CGFloat backingScaleFactor) 
 		[self fakeDragX:e.deltaX*128 y:-e.deltaY*128];
 	else
 		[super scrollWheel:e];
-}
-- (void)mouseDown:(NSEvent *)e {
-	if (self.dragMode) {
-		[NSCursor.closedHandCursor push];
-	}
-	[super mouseDown:e];
-}
-- (void)mouseDragged:(NSEvent *)e {
-	if (!image) return;
-	NSSize imgSize = image.size;
-	if (sourceRect.size.width < imgSize.width || sourceRect.size.height < imgSize.height) {
-		[self fakeDragX:e.deltaX y:-e.deltaY]; // y is flipped?
-		[NSCursor.closedHandCursor set];
-	}
-}
-- (void)mouseUp:(NSEvent *)e {
-	if (self.dragMode) {
-		[NSCursor pop];
-		[self setCursor];
-	}
-	[super mouseUp:e];
 }
 
 - (DYImageViewZoomInfo *)zoomInfo {
@@ -507,7 +522,7 @@ static NSRect ZoomAlignedRect(NSRect r, float zoom, CGFloat backingScaleFactor) 
 	// sets hand or arrow, depending
 	if (self.dragMode) {
 		[NSCursor.openHandCursor set];
-		[NSCursor setHiddenUntilMouseMoves:NO]; // NOT unhide
+		[NSCursor setHiddenUntilMouseMoves:NO];
 	} else {
 		[NSCursor.arrowCursor set];
 	}

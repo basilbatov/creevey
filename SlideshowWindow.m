@@ -135,7 +135,9 @@ static BOOL UsingMagicMouse(NSEvent *e) {
 	BOOL loopMode, randomMode, _showPath;
 	unsigned char keyIsRepeating;
 	
-	BOOL mouseDragged;
+	NSPoint loupeCenter, lastDragPoint;
+	float loupeScale;
+	NSString *displayedFile;
 
 	DYRandomizableArray<NSString *> *filenames;
 	NSOperationQueue *_upcomingQueue;
@@ -169,6 +171,7 @@ static BOOL UsingMagicMouse(NSEvent *e) {
 		imgCache = [[DYImageCache alloc] initWithCapacity:MAX_CACHED];
 		imgCache.fallbackImage = [NSImage imageNamed:@"brokendoc.tif"];
 		_upcomingQueue = [[NSOperationQueue alloc] init];
+		_upcomingQueue.maxConcurrentOperationCount = 2;
 		_fileWatcher = [[DYFileWatcher alloc] initWithDelegate:self];
 		
  		self.backgroundColor = NSColor.blackColor;
@@ -413,6 +416,8 @@ static NSSize BoundingSizeForScreen(NSScreen *screen) {
 		currentIndex = NSNotFound;
 	}
 	_stopLoading = YES;
+	_isLoupeZoomActive = NO;
+	displayedFile = nil;
 	[self killTimer];
 	[imgCache abortCaching];
 	[_upcomingQueue cancelAllOperations];
@@ -447,6 +452,8 @@ static NSSize BoundingSizeForScreen(NSScreen *screen) {
 	
 	[zooms removeAllObjects];
 	keyIsRepeating = 0;
+	_isLoupeZoomActive = NO;
+	displayedFile = nil;
 	[imgView zoomToFit];
 	if (!self.visible) {
 		[self configureScreen];
@@ -627,6 +634,11 @@ scheduledTimerWithTimeInterval:timerIntvl
 }
 
 - (void)imageViewDragged:(DYImageView *)theImageView {
+	if (_isLoupeZoomActive) {
+		loupeCenter = theImageView.normalizedImageCenter;
+		return;
+	}
+	if (currentIndex >= filenames.count) return;
 	DYImageInfo *info = [imgCache infoForKey:ResolveAliasToPath(filenames[currentIndex])];
 	if (info) [self saveZoomAndLoadFullSize:info];
 }
@@ -681,7 +693,7 @@ scheduledTimerWithTimeInterval:timerIntvl
 	int r = rot.intValue;
 	NSRect myFrame = self.frame;
 	CGFloat oldY = NSMaxY(myFrame), titleBarHeight = myFrame.size.height - self.contentView.frame.size.height;
-	NSSize max = self.screen.visibleFrame.size, imgSize = info->pixelSize;
+	NSSize max = self.screen.visibleFrame.size, imgSize = [imgView convertSizeFromBacking:info->pixelSize];
 	max.height -= titleBarHeight;
 	if (r == 90 || r == -90) {
 		CGFloat tmp = imgSize.width;
@@ -729,6 +741,8 @@ scheduledTimerWithTimeInterval:timerIntvl
 	if (currentIndex == NSNotFound) return; // in case called after slideshow ended
 									// not necessary if s/isActive/isKeyWindow/
 	if (currentIndex == filenames.count) { // if the last image was deleted, show a blank screen
+		[self finishLoupe];
+		displayedFile = nil;
 		catsFld.hidden = YES;
 		infoFld.hidden = NO;
 		infoFld.stringValue = NSLocalizedString(@"End of slideshow (last file was deleted)", @"");
@@ -746,7 +760,8 @@ scheduledTimerWithTimeInterval:timerIntvl
 	[self displayCats];
 	if (img) {
 		NSNumber *rot = rotations[theFile];
-		DYImageViewZoomInfo *zoomInfo = zooms[theFile];
+		displayedFile = theFile;
+		DYImageViewZoomInfo *zoomInfo = _isLoupeZoomActive ? nil : zooms[theFile];
 		int r = rot ? rot.intValue : 0;
 		BOOL imgFlipped = [flips[theFile] boolValue];
 		
@@ -760,11 +775,12 @@ scheduledTimerWithTimeInterval:timerIntvl
 			flips[theFile] = @(imgFlipped);
 		}
 		[self resizeWindowToFit];
-		if ((zoomInfo || imgView.showActualSize) && !info.hasFullSizeImage)
+		if ((_isLoupeZoomActive || zoomInfo || imgView.showActualSize) && !info.hasFullSizeImage && img != imgCache.fallbackImage)
 			[self loadFullSizeImage];
 		else if (info->quality == DYImageQualityLow)
 			[self loadNicerImage];
 		[imgView setImage:img withSize:info->pixelSize rotated:r flipped:imgFlipped zoomInfo:zoomInfo];
+		if (_isLoupeZoomActive) [imgView zoomToScale:loupeScale atNormalizedPoint:loupeCenter];
 		if ([theFile.pathExtension.lowercaseString isEqualToString:@"webp"]) {
 			// check for animated webp
 			CGImageSourceRef src = CGImageSourceCreateWithURL((__bridge CFURLRef)[NSURL fileURLWithPath:theFile isDirectory:NO], NULL);
@@ -790,12 +806,12 @@ scheduledTimerWithTimeInterval:timerIntvl
 	if (self.isMainWindow && !imgView.dragMode)
 		[NSCursor setHiddenUntilMouseMoves:YES];
 
-	DYImageQuality q = imgView.showActualSize ? DYImageQualityFull : DYImageQualityHigh;
+	DYImageQuality q = (_isLoupeZoomActive || imgView.showActualSize) ? DYImageQualityFull : DYImageQualityHigh;
+	[_upcomingQueue cancelAllOperations];
 	for (short i=1; i<=2; i++) {
 		if (currentIndex+i >= filenames.count)
 			break;
 		NSString *aPath = ResolveAliasToPath(filenames[currentIndex+i]);
-		[_upcomingQueue cancelAllOperations];
 		[_upcomingQueue addOperationWithBlock:^{
 			[imgCache cacheFile:aPath fullSize:q];
 		}];
@@ -1129,13 +1145,9 @@ scheduledTimerWithTimeInterval:timerIntvl
 			[self toggleFlip];
 			break;
 		case '=':
-			//if ([imgView showActualSize])
-			//	[zooms removeObjectForKey:[filenames objectAtIndex:currentIndex]];
-			// actually, '=' doesn't center the pic, so this is wrong
-			// if you zoom or move a pic while in actualsize mode, you're basically stuck with a non-default zoom
-			// intentional fall-through to next cases
 		case '+':
 		case '-':
+			if (_isLoupeZoomActive) return;
 			if ((obj = [imgCache infoForKey:ResolveAliasToPath(filenames[currentIndex])])) {
 				if (c == '+') [imgView zoomIn];
 				else if (c == '-') [imgView zoomOut];
@@ -1144,6 +1156,7 @@ scheduledTimerWithTimeInterval:timerIntvl
 			}
 			break;
 		case '*':
+			if (_isLoupeZoomActive) return;
 			[imgView zoomToFit];
 			[self redisplayImage]; // this resets zoom, rotate, and flip
 			break;
@@ -1153,6 +1166,7 @@ scheduledTimerWithTimeInterval:timerIntvl
 }
 
 - (BOOL)performKeyEquivalent:(NSEvent *)e {
+	if (!e.characters.length) return [super performKeyEquivalent:e];
 	unichar c = [e.characters characterAtIndex:0];
 	//NSLog([e charactersIgnoringModifiers]);
 	//NSLog([e characters]);
@@ -1160,11 +1174,12 @@ scheduledTimerWithTimeInterval:timerIntvl
 	DYImageInfo *obj;
 	switch (c) {
 		case '=':
-			if (!(e.modifierFlags & NSEventModifierFlagNumericPad))
+			if (e.modifierFlags & NSEventModifierFlagCommand)
 				c = '+';
 			// intentional fall-through
 		case '+':
 		case '-':
+			if (_isLoupeZoomActive) return YES;
 			if (currentIndex >= filenames.count) { NSBeep(); return YES; }
 			if ((obj = [imgCache infoForKey:ResolveAliasToPath(filenames[currentIndex])])) {
 				if (c == '+') [imgView zoomIn];
@@ -1179,37 +1194,53 @@ scheduledTimerWithTimeInterval:timerIntvl
 }
 
 
-// mouse control added for 1.2.2 (2006 Aug)
-
 - (void)mouseDown:(NSEvent *)e {
-	if (imgView.dragMode)
+	if (currentIndex >= filenames.count || ![displayedFile isEqual:filenames[currentIndex]] ||
+		imgView.image == imgCache.fallbackImage || [self.contentView hitTest:e.locationInWindow] != imgView)
 		return;
-	if (!NSPointInRect(e.locationInWindow, self.contentView.frame))
-		return;
-	
-	mouseDragged = YES; // prevent the following mouseUp from advancing twice
-	    // this would happen if it was zoomed in
-	if (e.clickCount == 1)
-		[self jump:1];
-	else if (e.clickCount == 2)
-		[self endSlideshow];
+	if (![imgView getNormalizedImagePoint:&loupeCenter atWindowPoint:e.locationInWindow]) return;
+
+	_isLoupeZoomActive = YES;
+	loupeScale = (e.modifierFlags & NSEventModifierFlagShift) ? 2 : 1;
+	[self makeFirstResponder:self];
+	lastDragPoint = e.locationInWindow;
+	// Snap using the current preview. The full-resolution callback will
+	// reapply this same center only if the button is still down.
+	[imgView zoomToScale:loupeScale atNormalizedPoint:loupeCenter];
+	[zooms removeObjectForKey:displayedFile];
+	DYImageInfo *info = [imgCache infoForKey:ResolveAliasToPath(displayedFile)];
+	if (info && !info.hasFullSizeImage) [self loadFullSizeImage];
+	[self updateInfoFld];
 }
 
-// while zoomed, wait until mouseUp to advance/end
+- (void)mouseDragged:(NSEvent *)e {
+	if (!_isLoupeZoomActive) return;
+	NSPoint p = e.locationInWindow;
+	if (imgView.dragMode)
+		[imgView fakeDragX:p.x - lastDragPoint.x y:p.y - lastDragPoint.y];
+	lastDragPoint = p;
+}
+
+- (void)finishLoupe {
+	if (!_isLoupeZoomActive) return;
+	_isLoupeZoomActive = NO;
+	if (currentIndex < filenames.count) [zooms removeObjectForKey:filenames[currentIndex]];
+	[imgView zoomToFit];
+	[self resizeWindowToFit];
+	[self updateInfoFld];
+}
+
 - (void)mouseUp:(NSEvent *)e {
-	if (!imgView.dragMode)
-		return;
-	if (mouseDragged)
-		return;
-	
-	if (e.clickCount == 1)
-		[self jump:1];
-	else if (e.clickCount == 2)
-		[self endSlideshow];
+	[self finishLoupe];
+}
+
+- (void)resignKeyWindow {
+	[self finishLoupe];
+	[super resignKeyWindow];
 }
 
 - (void)rightMouseDown:(NSEvent *)e {
-	[self jump:-1];
+	if (currentIndex != NSNotFound) [self jump:-1];
 }
 
 - (void)sendEvent:(NSEvent *)e {
@@ -1220,19 +1251,20 @@ scheduledTimerWithTimeInterval:timerIntvl
 		[self rightMouseDown:e];
 		return;
 	}
-	// but trapping help key here doesn't work
-
-	if (t == NSEventTypeLeftMouseDragged) {
-		mouseDragged = YES;
-	} else if (t == NSEventTypeLeftMouseDown) {
-		mouseDragged = NO; // reset this on mouseDown, not mouseUp (too early)
-		// or wait til after call to super
+	// Capture the gesture across image swaps and even outside the window.
+	if (t == NSEventTypeLeftMouseDown && self.isKeyWindow && [self.contentView hitTest:e.locationInWindow] == imgView) {
+		[self mouseDown:e];
+		return;
+	}
+	if (_isLoupeZoomActive) {
+		if (t == NSEventTypeLeftMouseDragged) { [self mouseDragged:e]; return; }
+		if (t == NSEventTypeLeftMouseUp) { [self mouseUp:e]; return; }
 	}
 	[super sendEvent:e];
 }
 
 - (void)scrollWheel:(NSEvent *)e {
-	if (UsingMagicMouse(e)) return;
+	if (_isLoupeZoomActive || currentIndex == NSNotFound || UsingMagicMouse(e)) return;
 	float y = e.deltaY;
 	int sign = y < 0 ? 1 : -1;
 	[self jump:sign*(floor(fabs(y)/7.0)+1)];
@@ -1240,7 +1272,7 @@ scheduledTimerWithTimeInterval:timerIntvl
 
 - (void)magnifyWithEvent:(NSEvent *)event
 {
-	if (currentIndex >= filenames.count) return;
+	if (_isLoupeZoomActive || currentIndex >= filenames.count) return;
 	NSString *filename = filenames[currentIndex];
 	DYImageInfo *info = [imgCache infoForKey:ResolveAliasToPath(filename)];
 	if (info) {
@@ -1257,14 +1289,15 @@ scheduledTimerWithTimeInterval:timerIntvl
 	if (img)
 		return img;
 	if (keyIsRepeating < MAX_REPEATING_CACHED || currentIndex == 0 || currentIndex == filenames.count-1) {
-		DYImageQuality fullSize = imgView.showActualSize ? DYImageQualityFull : DYImageQualityLow;
-		NSUInteger savedIndex = currentIndex;
+		DYImageQuality fullSize = (_isLoupeZoomActive || imgView.showActualSize) ? DYImageQualityFull : DYImageQualityLow;
+		NSString *file = filenames[currentIndex];
 		dispatch_async(dispatch_get_global_queue(QOS_CLASS_DEFAULT, 0), ^{
 			@autoreleasepool {
-				if (currentIndex == NSNotFound) return; // in case slideshow ended before thread started (i.e., don't bother caching if the slideshow is over already)
 				[imgCache cacheFile:s fullSize:fullSize]; // this operation takes time...
-				if (currentIndex == savedIndex)
-					[self performSelectorOnMainThread:@selector(displayImage) withObject:nil waitUntilDone:NO];
+				dispatch_async(dispatch_get_main_queue(), ^{
+					if (self->currentIndex < self->filenames.count && [file isEqual:self->filenames[self->currentIndex]])
+						[self displayImage];
+				});
 			}
 		});
 	}
@@ -1274,6 +1307,7 @@ scheduledTimerWithTimeInterval:timerIntvl
 - (void)loadFullSizeImage {
 	NSString *path = filenames[currentIndex];
 	DYImageInfo *info = [imgCache infoForKey:ResolveAliasToPath(path)];
+	if (!info || info.image == imgCache.fallbackImage) return;
 	unsigned short oldOrientation = info->exifOrientation;
 	dispatch_async(dispatch_get_global_queue(QOS_CLASS_DEFAULT, 0), ^{
 		@autoreleasepool {
@@ -1484,7 +1518,7 @@ scheduledTimerWithTimeInterval:timerIntvl
 		return YES;
 	if (menuItem.tag == 8 || menuItem.tag == 9) {
 		menuItem.state = menuItem.tag == 8 ? imgView.scalesUp : imgView.showActualSize;
-		return currentIndex < filenames.count;
+		return currentIndex < filenames.count && !_isLoupeZoomActive;
 	}
 	if (menuItem.tag == 7) // random
 		return YES;

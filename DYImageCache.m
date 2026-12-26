@@ -172,8 +172,7 @@ static CGImageRef CreateScaledNicer(CGImageRef ref, NSSize boundingSize) {
 
 @interface DYImageCache ()
 {
-	NSLock *cacheLock;
-	NSConditionLock *pendingLock;
+	NSCondition *cacheLock;
 	
 	NSCache<NSString *, DYImageInfo *> *images;
 	NSMutableSet<NSString *> *pending;
@@ -195,8 +194,7 @@ static CGImageRef CreateScaledNicer(CGImageRef ref, NSSize boundingSize) {
 		pending = [[NSMutableSet alloc] init];
 		_maxCount = n;
 		
-		cacheLock = [[NSLock alloc] init];
-		pendingLock = [[NSConditionLock alloc] initWithCondition:0];
+		cacheLock = [[NSCondition alloc] init];
 	}
     return self;
 }
@@ -490,7 +488,6 @@ static void ScaleCGImage(CGImageSourceRef orig, CGSize boundingSize, DYImageInfo
 
 #define CacheContains(x)	([images objectForKey:x] != nil)
 #define PendingContains(x)  ([pending containsObject:x])
-#define LOGCACHING 0
 - (BOOL)cacheFile:(NSString *)s fullSize:(DYImageQuality)q {
 	if (![self attemptLockOnFile:s checkCache:YES]) return NO;
 	
@@ -526,29 +523,12 @@ static void ScaleCGImage(CGImageSourceRef orig, CGSize boundingSize, DYImageInfo
 		return NO;
 	}
 	if (PendingContains(s)) {
+		// A full-resolution request can overlap prefetches for several files.
+		// Check and wait under the same lock so another file's completion
+		// cannot replace the wake-up for this one.
+		while (PendingContains(s)) [cacheLock wait];
 		[cacheLock unlock];
-#if LOGCACHING
-		NSLog(@"waiting for pending %@", s.lastPathComponent);
-#endif
-		for (;;) {
-			[pendingLock lockWhenCondition:s.hash];
-			[pendingLock unlock];
-			// in case of hash collisions, make sure the file has actually been removed from the pending set
-			[cacheLock lock];
-			if (!PendingContains(s)) {
-				[cacheLock unlock];
-#if LOGCACHING
-				NSLog(@"done waiting for %@", s.lastPathComponent);
-#endif
-				[pendingLock lock];
-				[pendingLock unlockWithCondition:s.hash];
-				return NO;
-			}
-			[cacheLock unlock];
-#if LOGCACHING
-			NSLog(@"hash collision for %@, waiting again...", s.lastPathComponent);
-#endif
-		}
+		return NO;
 	}
 	[pending addObject:s]; // so no one else caches it simultaneously
 	[cacheLock unlock];
@@ -570,17 +550,15 @@ static void ScaleCGImage(CGImageSourceRef orig, CGSize boundingSize, DYImageInfo
 		if ([images objectForKey:s] == nil)
 			_stupidCacheWorkaround = imgInfo;
 	}
+	[cacheLock broadcast];
 	[cacheLock unlock];
-	[pendingLock lock];
-	[pendingLock unlockWithCondition:s.hash]; // signal to any waiting threads
 }
 
 - (void)dontAddFile:(NSString *)s {
 	[cacheLock lock];
 	[pending removeObject:s];
+	[cacheLock broadcast];
 	[cacheLock unlock];
-	[pendingLock lock];
-	[pendingLock unlockWithCondition:s.hash];
 }
 
 // assuming the cache already contains a scaled image,
@@ -634,13 +612,7 @@ static void ScaleCGImage(CGImageSourceRef orig, CGSize boundingSize, DYImageInfo
 	[cacheLock lock];
 	// be thread safe
 	if (CacheContains(s)) {
-		if (PendingContains(s)) {
-			// wait until pending is done
-			[cacheLock unlock];
-			[pendingLock lockWhenCondition:s.hash];
-			[pendingLock unlockWithCondition:s.hash];
-			[cacheLock lock];
-		}
+		while (PendingContains(s)) [cacheLock wait];
 		[images removeObjectForKey:s];
 	}
 	[cacheLock unlock];
@@ -650,6 +622,7 @@ static void ScaleCGImage(CGImageSourceRef orig, CGSize boundingSize, DYImageInfo
 	[cacheLock lock];
 	[images removeAllObjects];
 	[pending removeAllObjects];
+	[cacheLock broadcast];
 	_stupidCacheWorkaround = nil;
 	[cacheLock unlock];
 }

@@ -29,6 +29,9 @@
 // zoom
 @property (nonatomic, readonly) float currentZoom;
 - (void)zoomActualSize;
+- (BOOL)getNormalizedImagePoint:(NSPoint *)point atWindowPoint:(NSPoint)location;
+- (void)zoomToScale:(float)scale atNormalizedPoint:(NSPoint)point;
+@property (nonatomic, readonly) NSPoint normalizedImageCenter;
 - (void)zoomToFit;
 - (void)zoomIn;
 - (void)zoomOut;

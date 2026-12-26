@@ -30,6 +30,7 @@
 - (void)displayImage; // to reload current file, assuming the mod date is different (oops - don't use this anymore)
 - (void)redisplayImage; // to force reload of current file, regardless of mod date
 @property (nonatomic, readonly) BOOL currentImageLoaded;
+@property (nonatomic, readonly) BOOL isLoupeZoomActive;
 - (void)removeImageForFile:(NSString *)s; // use this if something's been deleted
 - (void)insertFile:(NSString *)s atIndex:(NSUInteger)idx; // use this to undo a deletion
 - (void)filesWereUndeleted:(NSArray *)a;
