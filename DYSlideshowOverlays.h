@@ -22,3 +22,6 @@
 - (void)reloadData;
 - (void)dismiss;
 @end
+
+@interface DYExifDrawer : DYSlideshowPanel
+@end

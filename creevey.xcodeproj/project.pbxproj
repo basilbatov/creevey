@@ -65,6 +65,7 @@
 		F2F2641507EEA114006164BF /* SlideshowWindow.h in Headers */ = {isa = PBXBuildFile; fileRef = F2F2641307EEA114006164BF /* SlideshowWindow.h */; };
 		4AC0AE02519B403CBF69A5E0 /* DYSlideshowOverlays.h in Headers */ = {isa = PBXBuildFile; fileRef = 4AC0AE00519B403CBF69A5E0 /* DYSlideshowOverlays.h */; };
 		F2F3B72207F7B49400D9C639 /* SlideshowWindow.m in Sources */ = {isa = PBXBuildFile; fileRef = F2F3B72107F7B49400D9C639 /* SlideshowWindow.m */; };
+		4AC0AE07519B403CBF69A5E0 /* DYExifDrawer.m in Sources */ = {isa = PBXBuildFile; fileRef = 4AC0AE06519B403CBF69A5E0 /* DYExifDrawer.m */; };
 		4AC0AE03519B403CBF69A5E0 /* DYSlideshowOverlays.m in Sources */ = {isa = PBXBuildFile; fileRef = 4AC0AE01519B403CBF69A5E0 /* DYSlideshowOverlays.m */; };
 		F2F54190080A3846008AE60F /* DYCreeveyBrowser.h in Headers */ = {isa = PBXBuildFile; fileRef = F2F5418E080A3846008AE60F /* DYCreeveyBrowser.h */; };
 		F2F54191080A3846008AE60F /* DYCreeveyBrowser.m in Sources */ = {isa = PBXBuildFile; fileRef = F2F5418F080A3846008AE60F /* DYCreeveyBrowser.m */; };
@@ -204,6 +205,7 @@
 		F2F2641307EEA114006164BF /* SlideshowWindow.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SlideshowWindow.h; sourceTree = "<group>"; };
 		4AC0AE00519B403CBF69A5E0 /* DYSlideshowOverlays.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = DYSlideshowOverlays.h; sourceTree = "<group>"; };
 		F2F3B72107F7B49400D9C639 /* SlideshowWindow.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = SlideshowWindow.m; sourceTree = "<group>"; };
+		4AC0AE06519B403CBF69A5E0 /* DYExifDrawer.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = DYExifDrawer.m; sourceTree = "<group>"; };
 		4AC0AE01519B403CBF69A5E0 /* DYSlideshowOverlays.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = DYSlideshowOverlays.m; sourceTree = "<group>"; };
 		F2F5418E080A3846008AE60F /* DYCreeveyBrowser.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = DYCreeveyBrowser.h; sourceTree = "<group>"; };
 		F2F5418F080A3846008AE60F /* DYCreeveyBrowser.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = DYCreeveyBrowser.m; sourceTree = "<group>"; };
@@ -273,6 +275,7 @@
 				F2F2641307EEA114006164BF /* SlideshowWindow.h */,
 				4AC0AE00519B403CBF69A5E0 /* DYSlideshowOverlays.h */,
 				F2F3B72107F7B49400D9C639 /* SlideshowWindow.m */,
+				4AC0AE06519B403CBF69A5E0 /* DYExifDrawer.m */,
 				4AC0AE01519B403CBF69A5E0 /* DYSlideshowOverlays.m */,
 				F28F0C0907F5E642009BF709 /* DYWrappingMatrix.h */,
 				F28F0C0A07F5E642009BF709 /* DYWrappingMatrix.m */,
@@ -599,6 +602,7 @@
 				F2AE890F07EB9BB7008F2193 /* CreeveyController.m in Sources */,
 				F28F0C0C07F5E642009BF709 /* DYWrappingMatrix.m in Sources */,
 				F2F3B72207F7B49400D9C639 /* SlideshowWindow.m in Sources */,
+				4AC0AE07519B403CBF69A5E0 /* DYExifDrawer.m in Sources */,
 				4AC0AE03519B403CBF69A5E0 /* DYSlideshowOverlays.m in Sources */,
 				F299B06307FDF5F7006028C1 /* DYImageView.m in Sources */,
 				F29CD2370800C372000B0F91 /* DYCarbonGoodies.m in Sources */,

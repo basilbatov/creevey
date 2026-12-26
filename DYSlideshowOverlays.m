@@ -42,6 +42,10 @@ static const CGFloat EdgeWidth = 20;
 		self.layer.masksToBounds = YES;
 		self.hidden = YES;
 
+		_rightEdge = [self addTrigger];
+		_drawerWidth = 280;
+		_drawer = [[DYExifDrawer alloc] initWithFilenames:filenames];
+		[self addSubview:_drawer];
 		[self layoutPanels];
 	}
 	return self;
