@@ -325,6 +325,15 @@ static NSRect ZoomAlignedRect(NSRect r, float zoom, CGFloat backingScaleFactor) 
 	}
 }
 
+- (void)zoomToFit {
+	zoomF = 0;
+	showActualSize = NO;
+	scalesUp = NO;
+	imageCenter = NSMakePoint(image.size.width / 2, image.size.height / 2);
+	[self calculateRectsAndSetNeedsDisplay];
+	[self setCursor];
+}
+
 - (void)zoomIn {
 	if (zoomF >= 512) {
 		NSBeep();

@@ -268,6 +268,7 @@ static BOOL UsingMagicMouse(NSEvent *e) {
 	dispatch_once(&onceToken, ^{
 		_loadQueue = dispatch_queue_create("phoenixslides.slideshow.load", NULL);
 	});
+	if (currentIndex != NSNotFound) [self cleanUp];
 	self.fullscreenMode = fullScreen;
 	[self configureScreen];
 	currentIndex = NSNotFound;
@@ -394,6 +395,9 @@ static NSSize BoundingSizeForScreen(NSScreen *screen) {
 		return;
 	}
 	
+	[zooms removeAllObjects];
+	keyIsRepeating = 0;
+	[imgView zoomToFit];
 	if (!self.visible) {
 		[self configureScreen];
 	}
@@ -576,7 +580,7 @@ scheduledTimerWithTimeInterval:timerIntvl
 }
 
 - (void)updateInfoFld {
-	if (currentIndex > filenames.count) return;
+	if (currentIndex >= filenames.count) return;
 	NSString *path = filenames[currentIndex];
 	DYImageInfo *info = [imgCache infoForKey:ResolveAliasToPath(path)];
 	if (info == nil) {
@@ -652,7 +656,7 @@ scheduledTimerWithTimeInterval:timerIntvl
 }
 
 - (void)redisplayImage {
-	if (currentIndex == NSNotFound) return;
+	if (currentIndex >= filenames.count) return;
 	NSString *theFile = filenames[currentIndex];
 	[zooms removeObjectForKey:theFile]; // don't forget to reset the zoom/rotation!
 	[rotations removeObjectForKey:theFile];
@@ -1083,6 +1087,7 @@ scheduledTimerWithTimeInterval:timerIntvl
 			}
 			break;
 		case '*':
+			[imgView zoomToFit];
 			[self redisplayImage]; // this resets zoom, rotate, and flip
 			break;
 		default:
@@ -1406,10 +1411,10 @@ scheduledTimerWithTimeInterval:timerIntvl
 - (BOOL)validateMenuItem:(NSMenuItem *)menuItem {
 	if (menuItem.tag == 3) // Loop
 		return YES;
-	if (menuItem.tag == 8) // Scale Up
-		return YES;
-	if (menuItem.tag == 9) // Actual Size
-		return YES;
+	if (menuItem.tag == 8 || menuItem.tag == 9) {
+		menuItem.state = menuItem.tag == 8 ? imgView.scalesUp : imgView.showActualSize;
+		return currentIndex < filenames.count;
+	}
 	if (menuItem.tag == 7) // random
 		return YES;
 	// check if the item's menu is the slideshow menu

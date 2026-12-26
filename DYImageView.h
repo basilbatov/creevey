@@ -29,6 +29,7 @@
 // zoom
 @property (nonatomic, readonly) float currentZoom;
 - (void)zoomActualSize;
+- (void)zoomToFit;
 - (void)zoomIn;
 - (void)zoomOut;
 - (void)zoomBy:(float)magnification atPoint:(NSPoint)locationInWindow;

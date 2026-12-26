@@ -150,8 +150,6 @@ NSMutableAttributedString* Fileinfo2EXIFString(NSString *origPath, DYImageCache 
 		@"slideshowAutoadvanceTime": @5.5f,
 		@"slideshowLoop": @NO,
 		@"slideshowRandom": @NO,
-		@"slideshowScaleUp": @NO,
-		@"slideshowActualSize": @NO,
 		@"slideshowBgColor": [NSKeyedArchiver archivedDataWithRootObject:NSColor.blackColor requiringSecureCoding:YES error:NULL],
 		@"transparentImageBgColor": [NSKeyedArchiver archivedDataWithRootObject:NSColor.clearColor requiringSecureCoding:YES error:NULL],
 		@"slideshowWindowFitToImage": @NO,
@@ -1136,14 +1134,6 @@ static void SendAction(NSMenuItem *sender) {
 	
 	i = [m itemWithTag:RANDOM_MODE];
 	i.state = ![u boolForKey:@"slideshowRandom"];
-	SendAction(i);
-
-	i = [m itemWithTag:SLIDESHOW_SCALE_UP];
-	i.state = ![u boolForKey:@"slideshowScaleUp"];
-	SendAction(i);
-
-	i = [m itemWithTag:SLIDESHOW_ACTUAL_SIZE];
-	i.state = ![u boolForKey:@"slideshowActualSize"];
 	SendAction(i);
 
 	if (slidesWindow.visible) {

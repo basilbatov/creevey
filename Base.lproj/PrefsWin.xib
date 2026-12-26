@@ -481,30 +481,8 @@
                                                 <binding destination="551" name="value" keyPath="values.Slideshow:RerandomizeOnLoop" id="Pxg-qw-ZSe"/>
                                             </connections>
                                         </button>
-                                        <button translatesAutoresizingMaskIntoConstraints="NO" id="600">
-                                            <rect key="frame" x="20" y="398" width="160" height="16"/>
-                                            <buttonCell key="cell" type="check" title="Scale Up Small Images" bezelStyle="regularSquare" imagePosition="left" alignment="left" inset="2" id="831">
-                                                <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
-                                                <font key="font" metaFont="system"/>
-                                            </buttonCell>
-                                            <connections>
-                                                <action selector="slideshowDefaultsChanged:" target="-2" id="6gZ-Mh-W9c"/>
-                                                <binding destination="551" name="value" keyPath="values.slideshowScaleUp" id="606"/>
-                                            </connections>
-                                        </button>
-                                        <button translatesAutoresizingMaskIntoConstraints="NO" id="601">
-                                            <rect key="frame" x="20" y="376" width="227" height="16"/>
-                                            <buttonCell key="cell" type="check" title="Show Large Images at Actual Size" bezelStyle="regularSquare" imagePosition="left" alignment="left" inset="2" id="832">
-                                                <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
-                                                <font key="font" metaFont="system"/>
-                                            </buttonCell>
-                                            <connections>
-                                                <action selector="slideshowDefaultsChanged:" target="-2" id="o5A-JK-6gh"/>
-                                                <binding destination="551" name="value" keyPath="values.slideshowActualSize" id="607"/>
-                                            </connections>
-                                        </button>
                                         <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="612">
-                                            <rect key="frame" x="354" y="372" width="113" height="24"/>
+                                            <rect key="frame" x="354" y="416" width="113" height="24"/>
                                             <buttonCell key="cell" type="push" title="Apply Settings" bezelStyle="rounded" alignment="center" enabled="NO" borderStyle="border" inset="2" id="833">
                                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                                 <font key="font" metaFont="system"/>
@@ -514,10 +492,10 @@
                                             </connections>
                                         </button>
                                         <box verticalHuggingPriority="750" boxType="separator" translatesAutoresizingMaskIntoConstraints="NO" id="690">
-                                            <rect key="frame" x="20" y="349" width="447" height="5"/>
+                                            <rect key="frame" x="20" y="393" width="447" height="5"/>
                                         </box>
                                         <stackView distribution="fill" orientation="vertical" alignment="leading" horizontalStackHuggingPriority="249.99998474121094" verticalStackHuggingPriority="249.99998474121094" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="tDr-Qv-iYo">
-                                            <rect key="frame" x="20" y="159" width="447" height="184"/>
+                                            <rect key="frame" x="20" y="203" width="447" height="184"/>
                                             <subviews>
                                                 <textField focusRingType="none" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="DNh-gR-EyJ">
                                                     <rect key="frame" x="-2" y="168" width="221" height="16"/>
@@ -626,10 +604,10 @@
                                             </customSpacing>
                                         </stackView>
                                         <box verticalHuggingPriority="750" boxType="separator" translatesAutoresizingMaskIntoConstraints="NO" id="633">
-                                            <rect key="frame" x="20" y="148" width="447" height="5"/>
+                                            <rect key="frame" x="20" y="192" width="447" height="5"/>
                                         </box>
                                         <colorWell translatesAutoresizingMaskIntoConstraints="NO" id="624">
-                                            <rect key="frame" x="20" y="113" width="42" height="29"/>
+                                            <rect key="frame" x="20" y="157" width="42" height="29"/>
                                             <constraints>
                                                 <constraint firstAttribute="width" constant="42" id="J7H-Zz-lWj"/>
                                                 <constraint firstAttribute="height" constant="29" id="SYe-GM-dN9"/>
@@ -644,7 +622,7 @@
                                             </connections>
                                         </colorWell>
                                         <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" setsMaxLayoutWidthAtFirstLayout="YES" translatesAutoresizingMaskIntoConstraints="NO" id="626">
-                                            <rect key="frame" x="68" y="120" width="199" height="16"/>
+                                            <rect key="frame" x="68" y="164" width="199" height="16"/>
                                             <textFieldCell key="cell" sendsActionOnEndEditing="YES" title="Background Color/Transparency" id="834">
                                                 <font key="font" metaFont="system"/>
                                                 <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
@@ -662,21 +640,18 @@
                                         <constraint firstItem="tDr-Qv-iYo" firstAttribute="leading" secondItem="591" secondAttribute="leading" constant="20" symbolic="YES" id="9CN-5g-iRx"/>
                                         <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="Jcw-DN-1OM" secondAttribute="trailing" priority="750" constant="20" symbolic="YES" id="9P2-lo-w1s"/>
                                         <constraint firstAttribute="trailing" secondItem="612" secondAttribute="trailing" constant="20" symbolic="YES" id="IM9-Oc-Ob8"/>
-                                        <constraint firstItem="600" firstAttribute="top" secondItem="Jcw-DN-1OM" secondAttribute="bottom" constant="6" symbolic="YES" id="IMw-yx-xFu"/>
                                         <constraint firstItem="Jcw-DN-1OM" firstAttribute="leading" secondItem="599" secondAttribute="leading" constant="24" id="Kwu-gP-YVa"/>
                                         <constraint firstItem="624" firstAttribute="centerY" secondItem="626" secondAttribute="centerY" id="NIZ-C4-WYy"/>
                                         <constraint firstItem="598" firstAttribute="top" secondItem="594" secondAttribute="bottom" constant="6" symbolic="YES" id="OrT-Cv-npS"/>
                                         <constraint firstAttribute="trailing" secondItem="690" secondAttribute="trailing" constant="20" symbolic="YES" id="QeU-3a-9yS"/>
-                                        <constraint firstItem="600" firstAttribute="leading" secondItem="591" secondAttribute="leading" constant="20" symbolic="YES" id="Ro4-o0-zjd"/>
                                         <constraint firstAttribute="trailing" secondItem="tDr-Qv-iYo" secondAttribute="trailing" constant="20" symbolic="YES" id="UgM-tE-kyA"/>
                                         <constraint firstItem="tDr-Qv-iYo" firstAttribute="top" secondItem="690" secondAttribute="bottom" constant="8" symbolic="YES" id="Wrz-qF-GYQ"/>
-                                        <constraint firstItem="612" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="601" secondAttribute="trailing" constant="8" symbolic="YES" id="XaL-rJ-kzV"/>
+                                        <constraint firstItem="612" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="Jcw-DN-1OM" secondAttribute="trailing" constant="8" symbolic="YES" id="XaL-rJ-kzV"/>
                                         <constraint firstItem="633" firstAttribute="leading" secondItem="591" secondAttribute="leading" constant="20" symbolic="YES" id="YMD-6d-gZn"/>
                                         <constraint firstAttribute="trailing" secondItem="633" secondAttribute="trailing" constant="20" symbolic="YES" id="cUA-hn-coz"/>
                                         <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="595" secondAttribute="trailing" priority="250" constant="20" symbolic="YES" id="chq-fo-Z5v"/>
                                         <constraint firstItem="624" firstAttribute="top" secondItem="633" secondAttribute="bottom" constant="8" symbolic="YES" id="dbH-sG-tAH"/>
                                         <constraint firstItem="690" firstAttribute="top" secondItem="612" secondAttribute="bottom" constant="20" symbolic="YES" id="dkh-mn-O7v"/>
-                                        <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="600" secondAttribute="trailing" priority="250" constant="20" symbolic="YES" id="dlH-gS-QSZ"/>
                                         <constraint firstItem="624" firstAttribute="leading" secondItem="591" secondAttribute="leading" constant="20" symbolic="YES" id="eJc-nX-2LV"/>
                                         <constraint firstItem="596" firstAttribute="baseline" secondItem="594" secondAttribute="baseline" id="eoX-Cb-5s5"/>
                                         <constraint firstItem="596" firstAttribute="baseline" secondItem="597" secondAttribute="baseline" id="gjN-o7-86s"/>
@@ -685,14 +660,12 @@
                                         <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="597" secondAttribute="trailing" constant="20" symbolic="YES" id="ieV-RD-sbX"/>
                                         <constraint firstItem="596" firstAttribute="leading" secondItem="594" secondAttribute="trailing" constant="8" symbolic="YES" id="lFv-fh-CEi"/>
                                         <constraint firstItem="594" firstAttribute="leading" secondItem="591" secondAttribute="leading" constant="20" symbolic="YES" id="p0E-u4-I5r"/>
-                                        <constraint firstItem="601" firstAttribute="leading" secondItem="591" secondAttribute="leading" constant="20" symbolic="YES" id="pnf-YF-qxT"/>
                                         <constraint firstItem="595" firstAttribute="top" secondItem="591" secondAttribute="top" constant="20" symbolic="YES" id="qJj-Tb-BNN"/>
                                         <constraint firstItem="594" firstAttribute="top" secondItem="595" secondAttribute="bottom" constant="8" symbolic="YES" id="rAo-8d-q0k"/>
                                         <constraint firstItem="Jcw-DN-1OM" firstAttribute="top" secondItem="599" secondAttribute="bottom" constant="6" symbolic="YES" id="rbA-cS-E7g"/>
                                         <constraint firstAttribute="bottom" relation="greaterThanOrEqual" secondItem="624" secondAttribute="bottom" priority="750" constant="20" symbolic="YES" id="svp-nX-6jG"/>
                                         <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="598" secondAttribute="trailing" constant="20" symbolic="YES" id="tNu-rY-YS9"/>
-                                        <constraint firstItem="612" firstAttribute="baseline" secondItem="601" secondAttribute="baseline" id="vGz-ta-aCc"/>
-                                        <constraint firstItem="601" firstAttribute="top" secondItem="600" secondAttribute="bottom" constant="6" symbolic="YES" id="wyJ-hU-UKM"/>
+                                        <constraint firstItem="612" firstAttribute="baseline" secondItem="Jcw-DN-1OM" secondAttribute="baseline" id="vGz-ta-aCc"/>
                                         <constraint firstItem="595" firstAttribute="leading" secondItem="591" secondAttribute="leading" constant="20" symbolic="YES" id="yEu-fV-4WF"/>
                                         <constraint firstItem="690" firstAttribute="leading" secondItem="591" secondAttribute="leading" constant="20" symbolic="YES" id="zuQ-9r-AmT"/>
                                     </constraints>
