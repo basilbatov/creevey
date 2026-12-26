@@ -213,7 +213,7 @@ NSMutableAttributedString* Fileinfo2EXIFString(NSString *origPath, DYImageCache 
 		for (i=0; i<NUM_FNKEY_CATS; ++i) {
 			cats[i] = [[NSMutableSet alloc] initWithCapacity:0];
 		}
-		catDefaults = [[NSUserDefaults alloc] initWithSuiteName:@"net.blyt.phoenixslides.categories"];
+		catDefaults = [[NSUserDefaults alloc] initWithSuiteName:[NSBundle.mainBundle.bundleIdentifier stringByAppendingString:@".categories"]];
 		
 		exifWasVisible = [NSUserDefaults.standardUserDefaults boolForKey:@"getInfoVisible"];
 	}

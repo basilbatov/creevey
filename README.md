@@ -28,6 +28,12 @@ and massaging those results. (I don't actually speak Italian!)
 
 The master branch will generally require the latest version of Xcode.
 
+Run `Tests/run-viewer-tests.sh` in a macOS desktop session to build a
+separate Release copy and exercise the viewer with generated TIFF and DNG
+files. This build uses a macOS 12 deployment target and a separate bundle
+identifier for local testing. The app is in
+`build/DerivedData/Build/Products/Release/Phoenix Slides.app`.
+
 Commit 7d0cc7e should compile for 10.6+. https://github.com/gobbledegook/creevey/releases/tag/v1.3.1i
 
 Branch xcode326 will compile a universal binary with PPC support but requires Xcode 3.2.6. https://github.com/gobbledegook/creevey/tree/xcode326
