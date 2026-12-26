@@ -10,6 +10,7 @@
 
 #import "SlideshowWindow.h"
 #import "DYImageView.h"
+#import "DYSlideshowOverlays.h"
 #import "DYImageCache.h"
 #import "DYCarbonGoodies.h"
 #import "CreeveyController.h"
@@ -112,6 +113,8 @@ static BOOL UsingMagicMouse(NSEvent *e) {
 {
 	NSMutableSet * __strong *cats;
 	DYImageView *imgView;
+	BOOL cursorHidden;
+	DYSlideshowOverlays *overlays;
 	NSTextField *infoFld, *catsFld; BOOL hideInfoFld, moreExif;
 	DYSlideCaption *caption;
 	BOOL hideCaption;
@@ -193,6 +196,13 @@ static BOOL UsingMagicMouse(NSEvent *e) {
 	imgView.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
 	[NSNotificationCenter.defaultCenter addObserver:self selector:@selector(imgViewResized:) name:NSViewFrameDidChangeNotification object:imgView];
 	imgView.delegate = self;
+	self.acceptsMouseMovedEvents = YES;
+	overlays = [[DYSlideshowOverlays alloc] initWithFrame:self.contentView.bounds filenames:filenames];
+	__weak SlideshowWindow *weakSelf = self;
+	overlays.selectIndex = ^(NSUInteger index) {
+		[weakSelf jumpTo:index];
+	};
+	[self.contentView addSubview:overlays];
 	
 	infoFld = [[NSTextField alloc] initWithFrame:NSMakeRect(0,0,360,20)];
 	[imgView addSubview:infoFld];
@@ -377,6 +387,7 @@ static BOOL UsingMagicMouse(NSEvent *e) {
 		contentView.notchHeight = 0;
 		imgView.frame = contentView.imageRect;
 	}
+	overlays.topInset = contentView.notchHeight;
 }
 
 static NSSize BoundingSizeForScreen(NSScreen *screen) {
@@ -409,6 +420,8 @@ static NSSize BoundingSizeForScreen(NSScreen *screen) {
 }
 
 - (void)cleanUp {
+	[self showSlideshowCursor];
+	[overlays dismiss];
 	[_fileWatcher stop];
 	caption.hidden = YES;
 	lastIndex = currentIndex;
@@ -471,10 +484,13 @@ static NSSize BoundingSizeForScreen(NSScreen *screen) {
 	if (helpFld) helpFld.hidden = YES;
 	exifFld.string = @"";
 	[imgCache beginCaching];
+	[overlays dismiss];
 	imgView.image = nil;
 	self.title = NSProcessInfo.processInfo.processName;
 	[self makeKeyAndOrderFront:nil];
+	[self makeFirstResponder:self];
 	[self configureBacking];
+	overlays.hidden = NO;
 	[self displayImage];
 
 	NSUserDefaults *u = NSUserDefaults.standardUserDefaults;
@@ -501,9 +517,19 @@ static NSSize BoundingSizeForScreen(NSScreen *screen) {
 }
 
 - (void)resignMainWindow {
+	[self showSlideshowCursor];
+	[overlays dismiss];
 	if (_fullscreenMode)
 		NSApp.presentationOptions = NSApplicationPresentationDefault;
 	[super resignMainWindow];
+}
+
+- (void)becomeKeyWindow {
+	[super becomeKeyWindow];
+	if (currentIndex != NSNotFound) {
+		[overlays showIndex:currentIndex];
+		overlays.hidden = NO;
+	}
 }
 
 - (NSRect)constrainFrameRect:(NSRect)frameRect toScreen:(NSScreen *)screen
@@ -548,6 +574,8 @@ static NSSize BoundingSizeForScreen(NSScreen *screen) {
 	}
 	if (needUpdate)
 		[self updateForAddedFiles];
+	else if (files.count)
+		[overlays reloadData];
 }
 
 - (void)watcherRootChanged:(NSURL *)fileRef {
@@ -561,6 +589,8 @@ static NSSize BoundingSizeForScreen(NSScreen *screen) {
 	}
 	basePath = newPath.length == 1 ? newPath : [newPath stringByAppendingString:@"/"];
 	[filenames changeBase:s toPath:newPath];
+	[overlays reloadData];
+	[self displayImage];
 }
 
 #pragma mark timer stuff
@@ -733,6 +763,7 @@ scheduledTimerWithTimeInterval:timerIntvl
 	[zooms removeObjectForKey:s];
 	[rotations removeObjectForKey:s];
 	[flips removeObjectForKey:s];
+	[overlays reloadData];
 	if ((currentIndex != NSNotFound && currentIndex != filenames.count) && [s isEqualToString:filenames[currentIndex]])
 		[self displayImage];
 }
@@ -740,6 +771,7 @@ scheduledTimerWithTimeInterval:timerIntvl
 - (void)displayImage {
 	if (currentIndex == NSNotFound) return; // in case called after slideshow ended
 									// not necessary if s/isActive/isKeyWindow/
+	[overlays showIndex:currentIndex];
 	if (currentIndex == filenames.count) { // if the last image was deleted, show a blank screen
 		[self finishLoupe];
 		displayedFile = nil;
@@ -792,6 +824,7 @@ scheduledTimerWithTimeInterval:timerIntvl
 			}
 		}
 		[self updateInfoFld];
+		if (overlays.panelOpen) [NSCursor.arrowCursor set];
 		if (!exifFld.enclosingScrollView.hidden) [self updateExifFld];
 		if (timerIntvl) [self runTimer];
 	} else {
@@ -803,8 +836,11 @@ scheduledTimerWithTimeInterval:timerIntvl
 	}
 	if (keyIsRepeating) return; // don't bother precaching if we're fast-forwarding anyway
 
-	if (self.isMainWindow && !imgView.dragMode)
-		[NSCursor setHiddenUntilMouseMoves:YES];
+	if (self.isKeyWindow && !imgView.dragMode && !imgView.zoomMode && !overlays.panelOpen &&
+		!cursorHidden && NSPointInRect(self.mouseLocationOutsideOfEventStream, imgView.frame)) {
+		[NSCursor hide];
+		cursorHidden = YES;
+	}
 
 	DYImageQuality q = (_isLoupeZoomActive || imgView.showActualSize) ? DYImageQualityFull : DYImageQualityHigh;
 	[_upcomingQueue cancelAllOperations];
@@ -849,6 +885,7 @@ scheduledTimerWithTimeInterval:timerIntvl
 			if (randomMode && n > 0 && [NSUserDefaults.standardUserDefaults boolForKey:@"Slideshow:RerandomizeOnLoop"]) {
 				// reshuffle whenever you loop through to the beginning
 				[filenames randomize];
+				[overlays reloadData];
 			}
 			[self jumpTo:n<0 ? filenames.count-1 : 0];
 			[self showLoopAnimation];
@@ -1245,6 +1282,12 @@ scheduledTimerWithTimeInterval:timerIntvl
 
 - (void)sendEvent:(NSEvent *)e {
 	NSEventType t = e.type;
+	if (t == NSEventTypeMouseMoved || t == NSEventTypeMouseEntered || t == NSEventTypeMouseExited ||
+		t == NSEventTypeLeftMouseDown || t == NSEventTypeRightMouseDown)
+		[self showSlideshowCursor];
+	// Recover even if a fast move to the edge missed a tracking transition.
+	if (t == NSEventTypeMouseMoved) [overlays mouseMoved:e];
+	if (t == NSEventTypeLeftMouseDown && [overlays handleMouseDown:e]) return;
 
 	// override to send right clicks to self
 	if (t == NSEventTypeRightMouseDown)	{
@@ -1261,6 +1304,13 @@ scheduledTimerWithTimeInterval:timerIntvl
 		if (t == NSEventTypeLeftMouseUp) { [self mouseUp:e]; return; }
 	}
 	[super sendEvent:e];
+}
+
+- (void)showSlideshowCursor {
+	if (cursorHidden) {
+		[NSCursor unhide];
+		cursorHidden = NO;
+	}
 }
 
 - (void)scrollWheel:(NSEvent *)e {
@@ -1423,6 +1473,8 @@ scheduledTimerWithTimeInterval:timerIntvl
 		[self endSlideshow];
 		return;
 	}
+	[overlays reloadData];
+	[overlays showIndex:currentIndex];
 	if (current)
 		[self displayImage]; // reload at the current index
 	else {
@@ -1433,6 +1485,7 @@ scheduledTimerWithTimeInterval:timerIntvl
 
 - (void)insertFile:(NSString *)s atIndex:(NSUInteger)idx {
 	idx = [filenames insertObject:s usingComparator:_comparator atIndex:idx];
+	[overlays reloadData];
 	[self jumpTo:idx];
 }
 
@@ -1456,6 +1509,8 @@ scheduledTimerWithTimeInterval:timerIntvl
 }
 
 - (void)updateForAddedFiles {
+	[overlays reloadData];
+	[overlays showIndex:currentIndex];
 	// check if we're in trashMode
 	[self updateCaption];
 	if (imgView.image == nil)
@@ -1569,6 +1624,7 @@ scheduledTimerWithTimeInterval:timerIntvl
 			currentIndex = [filenames orderedIndexFromIndex:currentIndex];
 		[filenames derandomize];
 	}
+	[overlays reloadData];
 	[self displayImage];
 }
 - (IBAction)toggleShowActualSize:(id)sender {
