@@ -41,6 +41,10 @@ static const CGFloat EdgeWidth = 20;
 		self.wantsLayer = YES;
 		self.layer.masksToBounds = YES;
 		self.hidden = YES;
+		_topEdge = [self addTrigger];
+		_stripHeight = 130;
+		_strip = [[DYFilmstrip alloc] initWithFilenames:filenames];
+		[self addSubview:_strip];
 
 		_rightEdge = [self addTrigger];
 		_drawerWidth = 280;

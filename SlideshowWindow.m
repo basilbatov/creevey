@@ -270,6 +270,7 @@ static BOOL UsingMagicMouse(NSEvent *e) {
 
 - (void)setFullscreenMode:(BOOL)b {
 	_fullscreenMode = b;
+	if (self.isMainWindow) NSApp.presentationOptions = self.slideshowPresentationOptions;
 	if (b) {
 		self.styleMask = NSWindowStyleMaskBorderless;
 		self.collectionBehavior = NSWindowCollectionBehaviorParticipatesInCycle|NSWindowCollectionBehaviorFullScreenNone|NSWindowCollectionBehaviorMoveToActiveSpace;
@@ -510,9 +511,14 @@ static NSSize BoundingSizeForScreen(NSScreen *screen) {
 	[imgView setCursor];
 }
 
+- (NSApplicationPresentationOptions)slideshowPresentationOptions {
+	// Auto-hide lets the system menu take the top edge before the filmstrip.
+	return _fullscreenMode ? NSApplicationPresentationHideDock | NSApplicationPresentationHideMenuBar
+						   : NSApplicationPresentationDefault;
+}
+
 - (void)becomeMainWindow { // need this when switching apps
-	if (_fullscreenMode)
-		NSApp.presentationOptions = NSApplicationPresentationHideDock|NSApplicationPresentationAutoHideMenuBar;
+	NSApp.presentationOptions = self.slideshowPresentationOptions;
 	[super becomeMainWindow];
 }
 

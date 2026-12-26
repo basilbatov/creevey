@@ -47,6 +47,7 @@
 		F29447980820946000B932C1 /* Credits.html in Resources */ = {isa = PBXBuildFile; fileRef = F29447970820946000B932C1 /* Credits.html */; };
 		F299B06207FDF5F7006028C1 /* DYImageView.h in Headers */ = {isa = PBXBuildFile; fileRef = F299B06007FDF5F7006028C1 /* DYImageView.h */; };
 		F299B06307FDF5F7006028C1 /* DYImageView.m in Sources */ = {isa = PBXBuildFile; fileRef = F299B06107FDF5F7006028C1 /* DYImageView.m */; };
+		4AC0AE05519B403CBF69A5E0 /* DYFilmstrip.m in Sources */ = {isa = PBXBuildFile; fileRef = 4AC0AE04519B403CBF69A5E0 /* DYFilmstrip.m */; };
 		F29CD2360800C372000B0F91 /* DYCarbonGoodies.h in Headers */ = {isa = PBXBuildFile; fileRef = F29CD2340800C372000B0F91 /* DYCarbonGoodies.h */; };
 		F29CD2370800C372000B0F91 /* DYCarbonGoodies.m in Sources */ = {isa = PBXBuildFile; fileRef = F29CD2350800C372000B0F91 /* DYCarbonGoodies.m */; };
 		F2A6DA5E2B3F7E01009D0B31 /* NSMutableArray+DYMovable.h in Headers */ = {isa = PBXBuildFile; fileRef = F2A6DA5C2B3F7E01009D0B31 /* NSMutableArray+DYMovable.h */; };
@@ -176,6 +177,7 @@
 		F29447970820946000B932C1 /* Credits.html */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.html; path = Credits.html; sourceTree = "<group>"; };
 		F299B06007FDF5F7006028C1 /* DYImageView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = DYImageView.h; sourceTree = "<group>"; };
 		F299B06107FDF5F7006028C1 /* DYImageView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = DYImageView.m; sourceTree = "<group>"; };
+		4AC0AE04519B403CBF69A5E0 /* DYFilmstrip.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = DYFilmstrip.m; sourceTree = "<group>"; };
 		F29CD2340800C372000B0F91 /* DYCarbonGoodies.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = DYCarbonGoodies.h; sourceTree = "<group>"; };
 		F29CD2350800C372000B0F91 /* DYCarbonGoodies.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = DYCarbonGoodies.m; sourceTree = "<group>"; };
 		F2A6DA5C2B3F7E01009D0B31 /* NSMutableArray+DYMovable.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "NSMutableArray+DYMovable.h"; sourceTree = "<group>"; };
@@ -281,6 +283,7 @@
 				F28F0C0A07F5E642009BF709 /* DYWrappingMatrix.m */,
 				F299B06007FDF5F7006028C1 /* DYImageView.h */,
 				F299B06107FDF5F7006028C1 /* DYImageView.m */,
+				4AC0AE04519B403CBF69A5E0 /* DYFilmstrip.m */,
 			);
 			name = Classes;
 			sourceTree = "<group>";
@@ -605,6 +608,7 @@
 				4AC0AE07519B403CBF69A5E0 /* DYExifDrawer.m in Sources */,
 				4AC0AE03519B403CBF69A5E0 /* DYSlideshowOverlays.m in Sources */,
 				F299B06307FDF5F7006028C1 /* DYImageView.m in Sources */,
+				4AC0AE05519B403CBF69A5E0 /* DYFilmstrip.m in Sources */,
 				F29CD2370800C372000B0F91 /* DYCarbonGoodies.m in Sources */,
 				F2F54191080A3846008AE60F /* DYCreeveyBrowser.m in Sources */,
 				F2FFD7C92B2805C100036217 /* dcraw.c in Sources */,

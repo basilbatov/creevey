@@ -11,6 +11,9 @@
 - (BOOL)handleMouseDown:(NSEvent *)event;
 @end
 
+@interface DYFilmstrip : DYSlideshowPanel
+@end
+
 // Keeps the two edge panels in sync with the slideshow's live, ordered list.
 @interface DYSlideshowOverlays : NSView
 - (instancetype)initWithFrame:(NSRect)frame filenames:(DYRandomizableArray *)filenames;
