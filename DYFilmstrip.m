@@ -46,10 +46,12 @@
 	// Use the dominant axis for a horizontal swipe or a vertical mouse wheel.
 	CGFloat x = event.scrollingDeltaX, y = event.scrollingDeltaY;
 	CGFloat delta = fabs(x) >= fabs(y) ? x : y;
-	NSPoint origin = self.contentView.bounds.origin;
-	origin.x -= delta * (event.hasPreciseScrollingDeltas ? 1 : 40);
-	[self.contentView scrollToPoint:origin];
-	[self reflectScrolledClipView:self.contentView];
+	NSClipView *clip = self.contentView;
+	NSRect bounds = clip.bounds;
+	bounds.origin.x -= delta * (event.hasPreciseScrollingDeltas ? 1 : 40);
+	// Direct clip-view scrolling bypasses NSScrollView's usual bounds check.
+	[clip scrollToPoint:[clip constrainBoundsRect:bounds].origin];
+	[self reflectScrolledClipView:clip];
 }
 @end
 
@@ -78,7 +80,7 @@ static NSImage *FilmstripThumbnail(NSString *path) {
 @end
 
 @implementation DYFilmstrip {
-	BOOL _needsReload;
+	BOOL _needsReload, _selectingWithMouse;
 	NSScrollView *_stripScroll;
 	NSCollectionView *_collection;
 	NSOperationQueue *_thumbnails;
@@ -108,6 +110,7 @@ static NSImage *FilmstripThumbnail(NSString *path) {
 		[_collection registerClass:DYFilmstripItem.class forItemWithIdentifier:@"thumbnail"];
 		_stripScroll = [[DYFilmstripScrollView alloc] initWithFrame:NSZeroRect];
 		_stripScroll.drawsBackground = NO;
+		_stripScroll.horizontalScrollElasticity = NSScrollElasticityNone;
 		_stripScroll.documentView = _collection;
 		[self addSubview:_stripScroll];
 	}
@@ -116,7 +119,7 @@ static NSImage *FilmstripThumbnail(NSString *path) {
 
 - (void)resizeSubviewsWithOldSize:(NSSize)oldSize {
 	_stripScroll.frame = NSMakeRect(0, 0, NSWidth(self.bounds), MIN(130, NSHeight(self.bounds)));
-	if (self.index != NSNotFound) [self centerSelection];
+	if (self.index != NSNotFound) [self updateSelection];
 }
 
 - (void)refresh {
@@ -124,7 +127,7 @@ static NSImage *FilmstripThumbnail(NSString *path) {
 		_needsReload = NO;
 		[_collection reloadData];
 	}
-	[self centerSelection];
+	[self updateSelection];
 }
 
 - (void)cancel {
@@ -139,14 +142,15 @@ static NSImage *FilmstripThumbnail(NSString *path) {
 	[_collection reloadData];
 }
 
-- (void)centerSelection {
+- (void)updateSelection {
 	if (self.index >= self.filenames.count) {
 		_collection.selectionIndexPaths = [NSSet set];
 		return;
 	}
 	NSIndexPath *path = [NSIndexPath indexPathForItem:self.index inSection:0];
 	_collection.selectionIndexPaths = [NSSet setWithObject:path];
-	[_collection scrollToItemsAtIndexPaths:_collection.selectionIndexPaths scrollPosition:NSCollectionViewScrollPositionCenteredHorizontally];
+	if (!_selectingWithMouse)
+		[_collection scrollToItemsAtIndexPaths:_collection.selectionIndexPaths scrollPosition:NSCollectionViewScrollPositionCenteredHorizontally];
 }
 
 - (NSInteger)collectionView:(NSCollectionView *)view numberOfItemsInSection:(NSInteger)section {
@@ -196,7 +200,13 @@ static NSImage *FilmstripThumbnail(NSString *path) {
 	if (!NSPointInRect(point, _collection.visibleRect)) return NO;
 	NSIndexPath *path = [_collection indexPathForItemAtPoint:point];
 	DYSlideshowOverlays *host = (DYSlideshowOverlays *)self.superview;
-	if (path && path.item < self.filenames.count && host.selectIndex) host.selectIndex(path.item);
+	if (path && path.item < self.filenames.count && host.selectIndex) {
+		// The host updates the selected index synchronously, before decoding.
+		// Keep this thumbnail and its neighbors under the pointer.
+		_selectingWithMouse = YES;
+		host.selectIndex(path.item);
+		_selectingWithMouse = NO;
+	}
 	return YES;
 }
 @end
