@@ -455,6 +455,14 @@ static NSSize BoundingSizeForScreen(NSScreen *screen) {
 	[super orderOut:sender];
 }
 
+- (void)applyZoomDefaults {
+	NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
+	BOOL reset = [defaults boolForKey:@"slideshowResetZoomOnOpen"];
+	if (reset) [zooms removeAllObjects];
+	imgView.scalesUp = !reset && [defaults boolForKey:@"slideshowScaleUp"];
+	imgView.showActualSize = !reset && [defaults boolForKey:@"slideshowActualSize"];
+}
+
 - (void)startSlideshow {
 	[self startSlideshowAtIndex:NSNotFound]; // to distinguish from 0, for random mode
 }
@@ -464,11 +472,11 @@ static NSSize BoundingSizeForScreen(NSScreen *screen) {
 		return;
 	}
 	
-	[zooms removeAllObjects];
 	keyIsRepeating = 0;
 	_isLoupeZoomActive = NO;
 	displayedFile = nil;
 	[imgView zoomToFit];
+	[self applyZoomDefaults];
 	if (!self.visible) {
 		[self configureScreen];
 	}

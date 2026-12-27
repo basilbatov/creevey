@@ -16,4 +16,9 @@ for test in Tests/*Tests.m; do
         -mmacosx-version-min=12.0 -I. -Iexiftags -Ilibjpeg -framework Cocoa \
         Tests/TestSupport.m "$test" -filelist build/ViewerObjects libjpeg/libjpeg.a -o "$executable"
     "$executable"
+    if [[ "$test" == Tests/FitTests.m ]]; then
+        # Simulate upgrades from each of the existing sizing preferences.
+        "$executable" -slideshowActualSize YES
+        "$executable" -slideshowScaleUp YES
+    fi
 done

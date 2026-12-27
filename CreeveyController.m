@@ -150,6 +150,10 @@ NSMutableAttributedString* Fileinfo2EXIFString(NSString *origPath, DYImageCache 
 		@"slideshowAutoadvanceTime": @5.5f,
 		@"slideshowLoop": @NO,
 		@"slideshowRandom": @NO,
+		@"slideshowScaleUp": @NO,
+		@"slideshowActualSize": @NO,
+		// Honor existing sizing preferences when upgrading.
+		@"slideshowResetZoomOnOpen": @(![defaults boolForKey:@"slideshowScaleUp"] && ![defaults boolForKey:@"slideshowActualSize"]),
 		@"slideshowBgColor": [NSKeyedArchiver archivedDataWithRootObject:NSColor.blackColor requiringSecureCoding:YES error:NULL],
 		@"transparentImageBgColor": [NSKeyedArchiver archivedDataWithRootObject:NSColor.clearColor requiringSecureCoding:YES error:NULL],
 		@"slideshowWindowFitToImage": @NO,
@@ -1137,6 +1141,10 @@ static void SendAction(NSMenuItem *sender) {
 	SendAction(i);
 
 	if (slidesWindow.visible) {
+		if (sender) {
+			[slidesWindow applyZoomDefaults];
+			[slidesWindow displayImage];
+		}
 		slidesWindow.autoadvanceTime = [u boolForKey:@"slideshowAutoadvance"] ? [u floatForKey:@"slideshowAutoadvanceTime"] : 0;
 		[slidesWindow updateTimer];
 	}
