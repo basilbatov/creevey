@@ -14,4 +14,17 @@ void TestViewer(SlideshowWindow *window, DYImageView *view, NSArray<NSString *> 
 		NSCAssert([rawTags containsString:value], @"Missing %@ in %@", value, rawTags);
 	NSCAssert([[DYExiftags tagsForFile:b moreTags:NO] containsString:@"2.5s"], @"Long exposure");
 	NSCAssert(![DYExiftags summaryForFile:[a stringByAppendingString:@".missing"]].count, @"Missing photo");
+
+	// Check the original slideshow information panel independently of the drawer.
+	[window endSlideshow];
+	[window startSlideshowAtIndex:11];
+	WaitFor(^BOOL{ return view.image != nil; }, @"open RAW photo");
+	NSTextView *info = [window valueForKey:@"exifFld"];
+	for (int i = 0; i < 2 && info.enclosingScrollView.hidden; i++) Key(window, 'i');
+	NSCAssert(!info.enclosingScrollView.hidden, @"Show photo information with I");
+	NSCAssert([info.string containsString:@"Example Test RAW"] && [info.string containsString:@"1/250s"],
+		@"RAW EXIF in the built-in information panel");
+	Key(window, NSLeftArrowFunctionKey);
+	WaitFor(^BOOL{ return [info.string containsString:@"Example 50"] && ![info.string containsString:@"Test RAW"]; },
+		@"Switching photos refreshes the built-in information panel");
 }
