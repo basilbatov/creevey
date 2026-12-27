@@ -20,15 +20,24 @@ Enjoy!
 
 ## Slideshow controls
 
-Each slideshow starts at Zoom to Fit. The top-left caption shows the
-filename and position in the slideshow. Press `N` to hide or show it.
+New installations start each slideshow at Zoom to Fit. In Slideshow
+settings, uncheck **Reset Zoom to Fit on Open** to use the original sizing
+preferences and remember per-photo zoom until you quit. Existing choices
+to scale up small images or show large images at actual size stay active
+on upgrade.
+
+The top-left caption shows the filename and position in the slideshow.
+Press `N` to hide or show it.
 
 - Hold the left mouse button for 1:1 or Shift-click and hold for 2×.
   Drag to pan and use the arrow keys to compare the same spot across
   photos. Release to fit again.
-- Move to the right edge for photo details, including RAW metadata from macOS.
+- Press `I` to cycle through photo information, including RAW metadata
+  available from macOS. Move to the right edge for a quick summary.
 - Move to the top edge to browse thumbnails and click one to jump to that
-  photo. Full-screen mode reserves the top edge for the filmstrip. The
+  photo. Clicking keeps the strip in place. Arrow keys center the current
+  photo when space allows. Scrolling stops at either end of the list.
+  Full-screen mode reserves the top edge for the filmstrip. The
   menu bar returns when you leave full-screen viewing.
 
 See the [testing guide](Tests/README.md) for checks and pull request notes.
