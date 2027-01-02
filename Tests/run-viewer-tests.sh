@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 derived="$PWD/build/DerivedData"
 xcodebuild -quiet -project creevey.xcodeproj -scheme "Phoenix Slides" -configuration Release \
     -destination "platform=macOS,arch=$(uname -m)" -derivedDataPath "$derived" MACOSX_DEPLOYMENT_TARGET=12.0 \
-    PRODUCT_BUNDLE_IDENTIFIER=local.PhoenixSlidesViewer CODE_SIGN_IDENTITY=- ONLY_ACTIVE_ARCH=YES build
+    PHOENIX_BUNDLE_ID=local.PhoenixSlidesViewer REGISTER_WITH_LAUNCH_SERVICES=NO CODE_SIGN_IDENTITY=- ONLY_ACTIVE_ARCH=YES build
 objects="$derived/Build/Intermediates.noindex/creevey.build/Release/Phoenix Slides.build/Objects-normal/$(uname -m)"
 grep -v '/main.o$' "$objects/Phoenix Slides.LinkFileList" > build/ViewerObjects
 xcrun clang Tests/MakeTestDNG.c -o build/MakeTestDNG

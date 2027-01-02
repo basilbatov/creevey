@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C7F02A9B50D8473A8AB60006 /* ThumbnailProvider.m in Sources */ = {isa = PBXBuildFile; fileRef = C7F02A9B50D8473A8AB60009 /* ThumbnailProvider.m */; };
+		C7F02A9B50D8473A8AB60007 /* DYCHDKRaw.m in Sources */ = {isa = PBXBuildFile; fileRef = 8D0DCF99789D4553B4FF8301 /* DYCHDKRaw.m */; };
+		C7F02A9B50D8473A8AB60008 /* CRWThumbnails.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = C7F02A9B50D8473A8AB60004 /* CRWThumbnails.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		8D11072B0486CEB800E47090 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 089C165CFE840E0CC02AAC07 /* InfoPlist.strings */; };
 		8D11072D0486CEB800E47090 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 29B97316FDCFA39411CA2CEA /* main.m */; settings = {ATTRIBUTES = (); }; };
 		8D11072F0486CEB800E47090 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1058C7A1FEA54F0111CA2CBB /* Cocoa.framework */; };
@@ -109,7 +112,35 @@
 		F2FFD7C92B2805C100036217 /* dcraw.c in Sources */ = {isa = PBXBuildFile; fileRef = F2FFD7C72B2805C100036217 /* dcraw.c */; settings = {COMPILER_FLAGS = "-w"; }; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		C7F02A9B50D8473A8AB6000C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 29B97313FDCFA39411CA2CEA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C7F02A9B50D8473A8AB60003;
+			remoteInfo = CRWThumbnails;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		C7F02A9B50D8473A8AB60001 /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				C7F02A9B50D8473A8AB60008 /* CRWThumbnails.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		C7F02A9B50D8473A8AB60004 /* CRWThumbnails.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CRWThumbnails.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		C7F02A9B50D8473A8AB60009 /* ThumbnailProvider.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ThumbnailProvider.m; sourceTree = "<group>"; };
+		C7F02A9B50D8473A8AB6000A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		C7F02A9B50D8473A8AB6000B /* CRWThumbnails.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = CRWThumbnails.entitlements; sourceTree = "<group>"; };
 		1058C7A1FEA54F0111CA2CBB /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = /System/Library/Frameworks/Cocoa.framework; sourceTree = "<absolute>"; };
 		29B97316FDCFA39411CA2CEA /* main.m */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
 		29B97324FDCFA39411CA2CEA /* AppKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppKit.framework; path = /System/Library/Frameworks/AppKit.framework; sourceTree = "<absolute>"; };
@@ -265,6 +296,16 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		C7F02A9B50D8473A8AB60005 /* CRWThumbnails */ = {
+			isa = PBXGroup;
+			children = (
+				C7F02A9B50D8473A8AB60009 /* ThumbnailProvider.m */,
+				C7F02A9B50D8473A8AB6000A /* Info.plist */,
+				C7F02A9B50D8473A8AB6000B /* CRWThumbnails.entitlements */,
+			);
+			path = CRWThumbnails;
+			sourceTree = "<group>";
+		};
 		080E96DDFE201D6D7F000001 /* Classes */ = {
 			isa = PBXGroup;
 			children = (
@@ -315,6 +356,7 @@
 			isa = PBXGroup;
 			children = (
 				8D1107320486CEB800E47090 /* Phoenix Slides.app */,
+				C7F02A9B50D8473A8AB60004 /* CRWThumbnails.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -323,6 +365,7 @@
 			isa = PBXGroup;
 			children = (
 				F219AB5A2199531C00960A5A /* Phoenix Slides.entitlements */,
+				C7F02A9B50D8473A8AB60005 /* CRWThumbnails */,
 				F2D40FEF21989C3F00E0CFFD /* Media.xcassets */,
 				080E96DDFE201D6D7F000001 /* Classes */,
 				29B97315FDCFA39411CA2CEA /* Other Sources */,
@@ -512,6 +555,21 @@
 /* End PBXHeadersBuildPhase section */
 
 /* Begin PBXNativeTarget section */
+		C7F02A9B50D8473A8AB60003 /* CRWThumbnails */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C7F02A9B50D8473A8AB6000D /* Build configuration list for PBXNativeTarget "CRWThumbnails" */;
+			buildPhases = (
+				C7F02A9B50D8473A8AB6000E /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CRWThumbnails;
+			productName = CRWThumbnails;
+			productReference = C7F02A9B50D8473A8AB60004 /* CRWThumbnails.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		8D1107260486CEB800E47090 /* Phoenix Slides */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = F25EA23C08672CB4003728C2 /* Build configuration list for PBXNativeTarget "Phoenix Slides" */;
@@ -520,10 +578,12 @@
 				8D1107290486CEB800E47090 /* Resources */,
 				8D11072C0486CEB800E47090 /* Sources */,
 				8D11072E0486CEB800E47090 /* Frameworks */,
+				C7F02A9B50D8473A8AB60001 /* Embed App Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				C7F02A9B50D8473A8AB60002 /* PBXTargetDependency */,
 			);
 			name = "Phoenix Slides";
 			productInstallPath = "$(HOME)/Applications";
@@ -567,6 +627,7 @@
 			projectRoot = "";
 			targets = (
 				8D1107260486CEB800E47090 /* Phoenix Slides */,
+				C7F02A9B50D8473A8AB60003 /* CRWThumbnails */,
 			);
 		};
 /* End PBXProject section */
@@ -602,6 +663,15 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		C7F02A9B50D8473A8AB6000E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C7F02A9B50D8473A8AB60006 /* ThumbnailProvider.m in Sources */,
+				C7F02A9B50D8473A8AB60007 /* DYCHDKRaw.m in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		8D11072C0486CEB800E47090 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -654,6 +724,14 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		C7F02A9B50D8473A8AB60002 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C7F02A9B50D8473A8AB60003 /* CRWThumbnails */;
+			targetProxy = C7F02A9B50D8473A8AB6000C /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		089C165CFE840E0CC02AAC07 /* InfoPlist.strings */ = {
@@ -766,6 +844,36 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		C7F02A9B50D8473A8AB6000F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_ENTITLEMENTS = CRWThumbnails/CRWThumbnails.entitlements;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = CRWThumbnails/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PHOENIX_BUNDLE_ID).CRWThumbnails";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		C7F02A9B50D8473A8AB60010 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_ENTITLEMENTS = CRWThumbnails/CRWThumbnails.entitlements;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = CRWThumbnails/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PHOENIX_BUNDLE_ID).CRWThumbnails";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
 		F25EA23D08672CB4003728C2 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -773,13 +881,11 @@
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_ENTITLEMENTS = "Phoenix Slides.entitlements";
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 35;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				LIBRARY_SEARCH_PATHS = "$(SRCROOT)/libjpeg";
-				MARKETING_VERSION = 1.6.2;
-				PRODUCT_BUNDLE_IDENTIFIER = net.blyt.phoenixslides;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PHOENIX_BUNDLE_ID)";
 				PRODUCT_NAME = "Phoenix Slides";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				WARNING_CFLAGS = (
@@ -797,14 +903,12 @@
 				CLANG_ENABLE_OBJC_ARC = YES;
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_ENTITLEMENTS = "Phoenix Slides.entitlements";
-				CURRENT_PROJECT_VERSION = 35;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				LIBRARY_SEARCH_PATHS = "$(SRCROOT)/libjpeg";
-				MARKETING_VERSION = 1.6.2;
-				PRODUCT_BUNDLE_IDENTIFIER = net.blyt.phoenixslides;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PHOENIX_BUNDLE_ID)";
 				PRODUCT_NAME = "Phoenix Slides";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				WARNING_CFLAGS = (
@@ -860,7 +964,10 @@
 				GCC_WARN_UNUSED_LABEL = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				CURRENT_PROJECT_VERSION = 35;
 				MACOSX_DEPLOYMENT_TARGET = 11.5;
+				MARKETING_VERSION = 1.6.2;
+				PHOENIX_BUNDLE_ID = net.blyt.phoenixslides;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = macosx;
 			};
@@ -908,7 +1015,10 @@
 				GCC_WARN_UNUSED_LABEL = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				CURRENT_PROJECT_VERSION = 35;
 				MACOSX_DEPLOYMENT_TARGET = 11.5;
+				MARKETING_VERSION = 1.6.2;
+				PHOENIX_BUNDLE_ID = net.blyt.phoenixslides;
 				SDKROOT = macosx;
 			};
 			name = Release;
@@ -916,6 +1026,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		C7F02A9B50D8473A8AB6000D /* Build configuration list for PBXNativeTarget "CRWThumbnails" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C7F02A9B50D8473A8AB6000F /* Debug */,
+				C7F02A9B50D8473A8AB60010 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		F25EA23C08672CB4003728C2 /* Build configuration list for PBXNativeTarget "Phoenix Slides" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

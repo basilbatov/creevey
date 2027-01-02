@@ -62,6 +62,20 @@ details and quicker thumbnails. Phoenix Slides checks that the JPEG is a
 match, it uses the RAW file's modification time for date sorting. The
 slideshow and loupe always display the RAW image.
 
+### Finder thumbnails
+
+Install Phoenix Slides in Applications and open it once. Its Quick Look
+extension renders thumbnails for supported CHDK files directly from the RAW
+data. It uses ImageIO for ordinary Canon CRW files. The extension leaves
+the photos unchanged and does not require Phoenix Slides to stay open.
+The extension only reads the requested file. Portrait photos may appear
+sideways in Finder because the camera stores rotation in the companion JPEG.
+
+If a folder still shows generic icons, choose **View → Show View Options**
+in Finder and enable **Show icon preview**. Check that **Phoenix Slides CRW
+Thumbnails** is enabled under Quick Look extensions in System Settings,
+then reopen the folder.
+
 ## Localization
 
 If anyone wants to help translate to any currently supported or new languages,

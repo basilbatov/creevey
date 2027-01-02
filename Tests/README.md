@@ -10,6 +10,26 @@ suite names, macOS version, and Xcode version in the pull request. The tests sen
 events to the window and its views. A physical pointer crossing between displays
 and the system menu bar still warrant manual checks.
 
+## Finder integration
+
+Run this check separately with the installed Phoenix Slides Quick Look extension
+enabled. From the repository root, run
+
+```sh
+mkdir -p build
+xcrun clang -fobjc-arc -fmodules -framework Cocoa -framework QuickLookThumbnailing \
+    Tests/CheckFinderThumbnails.m -o build/CheckFinderThumbnails
+build/CheckFinderThumbnails
+```
+
+The check requests thumbnails through the macOS service for fresh CHDK files
+at 1× and 2×. It verifies the aspect ratio, pixel dimensions and colors on
+both sides of each image. Pass a photo path to request a thumbnail for that
+file and report its dimensions. In Finder, check that the thumbnail appears
+with **Show icon preview** enabled and that double-click still opens the viewer.
+
+## Viewer test coverage
+
 | Suite | Automated checks | Useful manual evidence |
 | --- | --- | --- |
 | ViewerTests | Open a folder list and navigate forward and back | Open a folder from Finder |

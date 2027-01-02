@@ -95,6 +95,10 @@ static void EstimateWhiteBalance(DNGHeader *header, const uint8_t *pixels) {
 }
 
 + (instancetype)rawAtPath:(NSString *)path {
+	return [self rawAtPath:path lookForCompanion:YES];
+}
+
++ (instancetype)rawAtPath:(NSString *)path lookForCompanion:(BOOL)lookForCompanion {
 	if (![path.pathExtension.lowercaseString isEqualToString:@"crw"]) return nil;
 	FILE *file = fopen(path.fileSystemRepresentation, "rb");
 	if (!file) return nil;
@@ -107,7 +111,11 @@ static void EstimateWhiteBalance(DNGHeader *header, const uint8_t *pixels) {
 
 	DYCHDKRaw *raw = [[self alloc] init];
 	raw->_path = [path copy];
-	[raw findJPEGForModificationTime:info.st_mtime];
+	if (lookForCompanion) [raw findJPEGForModificationTime:info.st_mtime];
+	if (!raw->_properties) {
+		raw->_properties = @{(id)kCGImagePropertyPixelWidth: @(Width), (id)kCGImagePropertyPixelHeight: @(Height),
+			(id)kCGImagePropertyOrientation: @1};
+	}
 	return raw;
 }
 
@@ -143,8 +151,6 @@ static void EstimateWhiteBalance(DNGHeader *header, const uint8_t *pixels) {
 		_properties = props;
 		return;
 	}
-	_properties = @{(id)kCGImagePropertyPixelWidth: @(Width), (id)kCGImagePropertyPixelHeight: @(Height),
-		(id)kCGImagePropertyOrientation: @1};
 }
 
 - (CGImageSourceRef)createImageSource {
