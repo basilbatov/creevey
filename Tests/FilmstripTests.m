@@ -5,6 +5,47 @@
 - (NSApplicationPresentationOptions)slideshowPresentationOptions;
 @end
 
+@interface DYFilmstrip (ImageIO)
++ (NSImage *)imageIOThumbnailAtURL:(NSURL *)url cache:(NSURLCache *)cache;
+@end
+
+@interface CountingCache : NSURLCache
+@property NSUInteger writes;
+@property NSURLRequest *lastKey;
+@end
+
+@implementation CountingCache
+- (void)storeCachedResponse:(NSCachedURLResponse *)response forRequest:(NSURLRequest *)request {
+	_writes++;
+	_lastKey = request;
+	[super storeCachedResponse:response forRequest:request];
+}
+@end
+
+static void CheckThumbnailCache(NSString *file) {
+	// Use a private cache so the test never touches the viewer's photo cache.
+	CountingCache *cache = [[CountingCache alloc] initWithMemoryCapacity:1024*1024 diskCapacity:0 directoryURL:nil];
+	NSFileManager *fm = NSFileManager.defaultManager;
+	NSURL *url = [fm.temporaryDirectory URLByAppendingPathComponent:[NSUUID.UUID.UUIDString stringByAppendingString:@".tiff"]];
+	@try {
+		NSCAssert([fm copyItemAtPath:file toPath:url.path error:nil], @"Copy test photo");
+		NSImage *first = [DYFilmstrip imageIOThumbnailAtURL:url cache:cache];
+		NSCAssert(first && cache.writes == 1, @"First read creates one preview");
+		NSURLRequest *key = cache.lastKey;
+		NSCAssert(![key.URL.absoluteString containsString:url.lastPathComponent], @"No photo name in cache index");
+		NSImage *again = [DYFilmstrip imageIOThumbnailAtURL:url cache:cache];
+		NSCAssert(NSEqualSizes(first.size, again.size) && cache.writes == 1, @"Reuse encoded preview");
+		NSCAssert([fm setAttributes:@{NSFileModificationDate:[NSDate dateWithTimeIntervalSince1970:1]}
+			ofItemAtPath:url.path error:nil], @"Change photo modification date");
+		NSCAssert([DYFilmstrip imageIOThumbnailAtURL:url cache:cache] && cache.writes == 2 &&
+			![key isEqual:cache.lastKey], @"Editing a photo invalidates its cached preview");
+		[fm removeItemAtURL:url error:nil];
+		NSCAssert(![DYFilmstrip imageIOThumbnailAtURL:url cache:cache], @"A deleted photo cannot be loaded from cache");
+	} @finally {
+		[fm removeItemAtURL:url error:nil];
+	}
+}
+
 static void Scroll(NSScrollView *scroll, CGScrollEventUnit units, int vertical, int horizontal) {
 	CGEventRef event = CGEventCreateScrollWheelEvent(NULL, units, 2, vertical, horizontal);
 	[scroll scrollWheel:[NSEvent eventWithCGEvent:event]];
@@ -28,6 +69,10 @@ static void ClickThumbnail(SlideshowWindow *window, NSCollectionView *strip, NSU
 void TestViewer(SlideshowWindow *window, DYImageView *view, NSArray<NSString *> *files) {
 	DYSlideshowOverlays *overlays = [window valueForKey:@"overlays"];
 	NSCAssert(window.slideshowPresentationOptions == NSApplicationPresentationDefault, @"Windowed mode retains the menu bar");
+	NSCache *memory = [overlays valueForKeyPath:@"strip.cache"];
+	WaitFor(^BOOL{ return [memory objectForKey:files[11]] != nil; }, @"Prepare neighboring DNG before hover");
+	NSImage *prepared = [memory objectForKey:files[11]];
+	NSCAssert(!overlays.panelOpen, @"Preparing thumbnails leaves the panel closed");
 	Key(window, NSRightArrowFunctionKey);
 	NSPoint point = NSMakePoint(400, 240);
 	[overlays mouseEntered:Mouse(window, NSEventTypeMouseMoved, NSMakePoint(300, 479))];
@@ -39,6 +84,7 @@ void TestViewer(SlideshowWindow *window, DYImageView *view, NSArray<NSString *> 
 	NSIndexPath *rawIndex = [NSIndexPath indexPathForItem:11 inSection:0];
 	WaitFor(^BOOL{ return [strip itemAtIndexPath:rawIndex].imageView.image != nil; }, @"DNG thumbnail");
 	NSCAssert([strip itemAtIndexPath:rawIndex].imageView.image.size.width <= 200, @"Bounded RAW thumbnail");
+	NSCAssert([strip itemAtIndexPath:rawIndex].imageView.image == prepared, @"Use the prepared thumbnail");
 	Key(window, NSRightArrowFunctionKey);
 	NSIndexPath *next = [NSIndexPath indexPathForItem:10 inSection:0];
 	WaitFor(^BOOL{ return [strip itemAtIndexPath:next].selected; }, @"selection change");
@@ -53,6 +99,13 @@ void TestViewer(SlideshowWindow *window, DYImageView *view, NSArray<NSString *> 
 	NSCAssert(NSMinX(scroll.contentView.bounds) == 0, @"Mouse wheel stops at the first thumbnail");
 	for (int i = 0; i < 3; ++i) Scroll(scroll, kCGScrollEventUnitPixel, 0, -8000);
 	NSCAssert(fabs(NSMaxX(scroll.contentView.bounds) - NSMaxX(strip.frame)) < 1, @"Trackpad stops at last thumbnail");
+	WaitFor(^BOOL{
+		for (NSIndexPath *path in strip.indexPathsForVisibleItems) {
+			NSImage *shown = [strip itemAtIndexPath:path].imageView.image;
+			if (!shown || shown != [memory objectForKey:files[path.item]]) return NO;
+		}
+		return strip.visibleItems.count > 0;
+	}, @"Recycled items display the correct previews after rapid scrolling");
 	ClickThumbnail(window, strip, 18);
 	ClickThumbnail(window, strip, 17);
 	Key(window, NSRightArrowFunctionKey);
@@ -95,4 +148,5 @@ void TestViewer(SlideshowWindow *window, DYImageView *view, NSArray<NSString *> 
 		Scroll(scroll, kCGScrollEventUnitPixel, 0, sign * 500);
 		NSCAssert(NSMinX(scroll.contentView.bounds) == 0, @"A strip narrower than the window stays still");
 	}
+	CheckThumbnailCache(files[0]);
 }

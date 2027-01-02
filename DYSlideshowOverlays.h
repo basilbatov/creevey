@@ -12,6 +12,7 @@
 @end
 
 @interface DYFilmstrip : DYSlideshowPanel
+- (void)prepareForIndex:(NSUInteger)index;
 @end
 
 // Keeps the two edge panels in sync with the slideshow's live, ordered list.

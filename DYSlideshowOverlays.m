@@ -30,7 +30,8 @@ static const CGFloat EdgeWidth = 20;
 @implementation DYSlideshowOverlays {
 	NSUInteger _index;
 	NSView *_topEdge, *_rightEdge;
-	DYSlideshowPanel *_strip, *_drawer, *_openPanel;
+	DYFilmstrip *_strip;
+	DYSlideshowPanel *_drawer, *_openPanel;
 	CGFloat _stripHeight, _drawerWidth;
 }
 
@@ -168,6 +169,8 @@ static const CGFloat EdgeWidth = 20;
 }
 
 - (void)showIndex:(NSUInteger)index {
+	if (index != _index && _openPanel != _strip)
+		[_strip prepareForIndex:index];
 	_index = index;
 	_openPanel.index = index;
 }
