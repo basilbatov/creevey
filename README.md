@@ -62,18 +62,29 @@ details and quicker thumbnails. Phoenix Slides checks that the JPEG is a
 match, it uses the RAW file's modification time for date sorting. The
 slideshow and loupe always display the RAW image.
 
-### Finder thumbnails
+## Sigma X3F photos
+
+Open an `.X3F` file in Phoenix Slides to view the largest JPEG stored by the
+camera. On the DP2 Merrill and DP3 Merrill, this is a 4704 × 3136 image.
+The browser, slideshow, filmstrip and loupe use that image. The viewer
+reads rotation, camera settings and capture time from its EXIF data.
+
+X3F files without a supported embedded JPEG cannot be displayed. Use
+**Open With → SIGMA Photo Pro** to develop the original Foveon sensor data.
+
+## Finder thumbnails
 
 Install Phoenix Slides in Applications and open it once. Its Quick Look
-extension renders thumbnails for supported CHDK files directly from the RAW
-data. It uses ImageIO for ordinary Canon CRW files. The extension leaves
+extension reads the embedded JPEG for Sigma X3F files, renders supported CHDK
+files directly from the RAW data and uses ImageIO for ordinary Canon CRW files.
+The extension leaves
 the photos unchanged and does not require Phoenix Slides to stay open.
-The extension only reads the requested file. Portrait photos may appear
-sideways in Finder because the camera stores rotation in the companion JPEG.
+CHDK portraits may appear sideways because the extension only reads the
+requested file and the camera stores rotation in a separate JPEG.
 
 If a folder still shows generic icons, choose **View → Show View Options**
 in Finder and enable **Show icon preview**. Check that **Phoenix Slides CRW
-Thumbnails** is enabled under Quick Look extensions in System Settings,
+and X3F Thumbnails** is enabled under Quick Look extensions in System Settings,
 then reopen the folder.
 
 ## Localization
@@ -87,7 +98,7 @@ and massaging those results. (I don't actually speak Italian!)
 The master branch will generally require the latest version of Xcode.
 
 Run `Tests/run-viewer-tests.sh` in a macOS desktop session to build a
-separate Release copy and exercise the viewer with generated TIFF, DNG and CHDK
+separate Release copy and exercise the viewer with generated TIFF, DNG, X3F and CHDK
 files. This build uses a macOS 12 deployment target and a separate bundle
 identifier for local testing. The app is in
 `build/DerivedData/Build/Products/Release/Phoenix Slides.app`.

@@ -8,6 +8,7 @@
 #import "CreeveyMainWindowController.h"
 #import "DYCarbonGoodies.h"
 #import "DYCHDKRaw.h"
+#import "DYImageSource.h"
 #import "NSMutableArray+DYMovable.h"
 #import "DirBrowserDelegate.h"
 #import "DYFileWatcher.h"
@@ -96,6 +97,17 @@ static time_t ExifDateFromFile(NSString *s) {
 		if (raw.jpegPath && (t = ExifDatetimeForFile(raw.jpegPath.fileSystemRepresentation, JPEG)) != -1) return t;
 		struct stat info;
 		return stat(c, &info) ? -1 : info.st_mtime;
+	}
+	if ([x isEqualToString:@"x3f"]) {
+		CGImageSourceRef source = DYCreateImageSourceWithURL([NSURL fileURLWithPath:s], NULL);
+		if (source) {
+			NSDictionary *props = CFBridgingRelease(CGImageSourceCopyPropertiesAtIndex(source, 0, NULL));
+			CFRelease(source);
+			NSString *date = props[(id)kCGImagePropertyExifDictionary][(id)kCGImagePropertyExifDateTimeOriginal];
+			struct tm components = { .tm_isdst = -1 };
+			if ([date isKindOfClass:NSString.class] && strptime(date.UTF8String, "%Y:%m:%d %H:%M:%S", &components))
+				return mktime(&components);
+		}
 	}
 	if (IsRaw(x) &&
 		(t = ExifDateFromRawFile(c)) != -1) {
@@ -1023,7 +1035,7 @@ NSComparator ComparatorForSortOrder(short sortOrder) {
 					NSImage *img = [[NSImage alloc] initByReferencingFile:theFile];
 					pixelSize = img ? img.size : NSZeroSize;
 				} else {
-					CGImageSourceRef imgSrc = CGImageSourceCreateWithURL((__bridge CFURLRef)[NSURL fileURLWithPath:theFile isDirectory:NO], NULL);
+					CGImageSourceRef imgSrc = DYCreateImageSourceWithURL([NSURL fileURLWithPath:theFile isDirectory:NO], NULL);
 					if (imgSrc) {
 						NSDictionary *opts = @{(__bridge NSString *)kCGImageSourceShouldCache: @NO};
 						CGImageRef ref = CGImageSourceCreateImageAtIndex(imgSrc, 0, (__bridge CFDictionaryRef)opts);

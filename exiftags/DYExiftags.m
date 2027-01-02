@@ -10,6 +10,7 @@
 #import "DYExiftags.h"
 #import "DYCarbonGoodies.h"
 #import "DYCHDKRaw.h"
+#import "DYImageSource.h"
 #import "dcraw.h"
 @import ImageIO;
 
@@ -97,7 +98,7 @@ static NSDictionary *ImageProperties(NSString *path) {
 	if (raw) return raw.properties;
 	NSURL *url = [NSURL fileURLWithPath:path isDirectory:NO];
 	NSDictionary *options = @{(__bridge NSString *)kCGImageSourceShouldCache: @NO};
-	CGImageSourceRef source = CGImageSourceCreateWithURL((__bridge CFURLRef)url, (__bridge CFDictionaryRef)options);
+	CGImageSourceRef source = DYCreateImageSourceWithURL(url, (__bridge CFDictionaryRef)options);
 	if (!source) return nil;
 	size_t index = CGImageSourceGetPrimaryImageIndex(source);
 	NSDictionary *properties = CFBridgingRelease(CGImageSourceCopyPropertiesAtIndex(source, index, (__bridge CFDictionaryRef)options));

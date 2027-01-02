@@ -1,21 +1,24 @@
 @import QuickLookThumbnailing;
 #import "../DYCHDKRaw.h"
+#import "../DYImageSource.h"
 
-@interface DYCRWThumbnailProvider : QLThumbnailProvider
+@interface DYRawThumbnailProvider : QLThumbnailProvider
 @end
 
-@implementation DYCRWThumbnailProvider
+@implementation DYRawThumbnailProvider
 
 static CGImageRef CreateThumbnail(NSURL *url, NSUInteger pixels) {
 	// Quick Look grants access only to the requested file.
 	DYCHDKRaw *raw = [DYCHDKRaw rawAtPath:url.path lookForCompanion:NO];
 	if (raw) return [raw createThumbnail:pixels applyOrientation:YES];
 
-	// Conventional Canon CRW and DNG files can share the same extension.
-	CGImageSourceRef source = CGImageSourceCreateWithURL((__bridge CFURLRef)url, NULL);
+	// Use Sigma’s full-size JPEG for Retina requests, not its tiny EXIF thumbnail.
+	CGImageSourceRef source = DYCreateImageSourceWithURL(url, NULL);
 	if (!source) return NULL;
+	CFStringRef mode = [url.pathExtension.lowercaseString isEqualToString:@"x3f"] ?
+		kCGImageSourceCreateThumbnailFromImageAlways : kCGImageSourceCreateThumbnailFromImageIfAbsent;
 	NSDictionary *options = @{
-		(id)kCGImageSourceCreateThumbnailFromImageIfAbsent: @YES,
+		(__bridge NSString *)mode: @YES,
 		(id)kCGImageSourceCreateThumbnailWithTransform: @YES,
 		(id)kCGImageSourceThumbnailMaxPixelSize: @(pixels)
 	};

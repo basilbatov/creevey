@@ -10,6 +10,7 @@
 #import "DYImageCache.h"
 #import "DYCarbonGoodies.h"
 #import "DYCHDKRaw.h"
+#import "DYImageSource.h"
 #import <sys/stat.h>
 
 #define N_StringFromFileSize_UNITS 3
@@ -43,6 +44,8 @@ static unsigned short CGImageSourceOrientationAtIndex(CGImageSourceRef src, size
 static CGImageSourceRef CGImageSourceCreateFromPath(NSString *path) {
 	DYCHDKRaw *raw = [DYCHDKRaw rawAtPath:path];
 	if (raw) return [raw createImageSource];
+	if ([path.pathExtension.lowercaseString isEqualToString:@"x3f"])
+		return DYCreateImageSourceWithURL([NSURL fileURLWithPath:path], NULL);
 	NSData *data = [NSData dataWithContentsOfFile:path options:NSDataReadingMappedIfSafe error:NULL];
 	if (data) return CGImageSourceCreateWithData((__bridge CFDataRef)data, NULL);
 	return NULL;
@@ -260,7 +263,7 @@ static void ScaleImage(NSImage *orig, NSSize boundingSize, BOOL _rotatable, DYIm
 
 + (NSData *)createNewThumbFromFile:(NSString *)path getSize:(NSSize *)outSize {
 	NSData *result;
-	CGImageSourceRef orig = CGImageSourceCreateWithURL((__bridge CFURLRef)[NSURL fileURLWithPath:path], NULL);
+	CGImageSourceRef orig = DYCreateImageSourceWithURL([NSURL fileURLWithPath:path], NULL);
 	if (orig) {
 		CGImageRef thumb = CGImageSourceCreateThumbnailAtIndex(orig, 0, (__bridge CFDictionaryRef)@{(__bridge NSString *)kCGImageSourceThumbnailMaxPixelSize:@(160), (__bridge NSString *)kCGImageSourceCreateThumbnailFromImageAlways:@YES});
 		if (thumb) {

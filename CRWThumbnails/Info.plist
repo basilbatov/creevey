@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDisplayName</key>
-	<string>Phoenix Slides CRW Thumbnails</string>
+	<string>Phoenix Slides CRW and X3F Thumbnails</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -23,12 +23,13 @@
 		<key>NSExtensionPointIdentifier</key>
 		<string>com.apple.quicklook.thumbnail</string>
 		<key>NSExtensionPrincipalClass</key>
-		<string>DYCRWThumbnailProvider</string>
+		<string>DYRawThumbnailProvider</string>
 		<key>NSExtensionAttributes</key>
 		<dict>
 			<key>QLSupportedContentTypes</key>
 			<array>
 				<string>com.canon.crw-raw-image</string>
+				<string>com.sigmaphoto.photopro-x3f</string>
 			</array>
 			<key>QLThumbnailMinimumDimension</key>
 			<integer>0</integer>

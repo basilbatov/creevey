@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		C7F02A9B50D8473A8AB60006 /* ThumbnailProvider.m in Sources */ = {isa = PBXBuildFile; fileRef = C7F02A9B50D8473A8AB60009 /* ThumbnailProvider.m */; };
 		C7F02A9B50D8473A8AB60007 /* DYCHDKRaw.m in Sources */ = {isa = PBXBuildFile; fileRef = 8D0DCF99789D4553B4FF8301 /* DYCHDKRaw.m */; };
+		ADAB2388F4344B338054AF04 /* DYImageSource.m in Sources */ = {isa = PBXBuildFile; fileRef = ADAB2388F4344B338054AF01 /* DYImageSource.m */; };
 		C7F02A9B50D8473A8AB60008 /* CRWThumbnails.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = C7F02A9B50D8473A8AB60004 /* CRWThumbnails.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		8D11072B0486CEB800E47090 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 089C165CFE840E0CC02AAC07 /* InfoPlist.strings */; };
 		8D11072D0486CEB800E47090 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 29B97316FDCFA39411CA2CEA /* main.m */; settings = {ATTRIBUTES = (); }; };
@@ -28,7 +29,9 @@
 		F234C0170810E9B700175D50 /* DYImageCache.h in Headers */ = {isa = PBXBuildFile; fileRef = F234C0150810E9B700175D50 /* DYImageCache.h */; };
 		F234C0180810E9B700175D50 /* DYImageCache.m in Sources */ = {isa = PBXBuildFile; fileRef = F234C0160810E9B700175D50 /* DYImageCache.m */; };
 		8D0DCF99789D4553B4FF8302 /* DYCHDKRaw.h in Headers */ = {isa = PBXBuildFile; fileRef = 8D0DCF99789D4553B4FF8300 /* DYCHDKRaw.h */; };
+		ADAB2388F4344B338054AF02 /* DYImageSource.h in Headers */ = {isa = PBXBuildFile; fileRef = ADAB2388F4344B338054AF00 /* DYImageSource.h */; };
 		8D0DCF99789D4553B4FF8303 /* DYCHDKRaw.m in Sources */ = {isa = PBXBuildFile; fileRef = 8D0DCF99789D4553B4FF8301 /* DYCHDKRaw.m */; };
+		ADAB2388F4344B338054AF03 /* DYImageSource.m in Sources */ = {isa = PBXBuildFile; fileRef = ADAB2388F4344B338054AF01 /* DYImageSource.m */; };
 		F23DC5130A86CEF7005E49FD /* slideshow.tif in Resources */ = {isa = PBXBuildFile; fileRef = F23DC5120A86CEF7005E49FD /* slideshow.tif */; };
 		F23F405A2B81979E0048E5A4 /* NSColor+TextColor.h in Headers */ = {isa = PBXBuildFile; fileRef = F23F40582B81979E0048E5A4 /* NSColor+TextColor.h */; };
 		F23F405B2B81979E0048E5A4 /* NSColor+TextColor.m in Sources */ = {isa = PBXBuildFile; fileRef = F23F40592B81979E0048E5A4 /* NSColor+TextColor.m */; };
@@ -182,7 +185,9 @@
 		F234C0150810E9B700175D50 /* DYImageCache.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = DYImageCache.h; sourceTree = "<group>"; };
 		F234C0160810E9B700175D50 /* DYImageCache.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = DYImageCache.m; sourceTree = "<group>"; };
 		8D0DCF99789D4553B4FF8300 /* DYCHDKRaw.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DYCHDKRaw.h; sourceTree = "<group>"; };
+		ADAB2388F4344B338054AF00 /* DYImageSource.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DYImageSource.h; sourceTree = "<group>"; };
 		8D0DCF99789D4553B4FF8301 /* DYCHDKRaw.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = DYCHDKRaw.m; sourceTree = "<group>"; };
+		ADAB2388F4344B338054AF01 /* DYImageSource.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = DYImageSource.m; sourceTree = "<group>"; };
 		F23DC5120A86CEF7005E49FD /* slideshow.tif */ = {isa = PBXFileReference; lastKnownFileType = image.tiff; path = slideshow.tif; sourceTree = "<group>"; };
 		F23F40582B81979E0048E5A4 /* NSColor+TextColor.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "NSColor+TextColor.h"; sourceTree = "<group>"; };
 		F23F40592B81979E0048E5A4 /* NSColor+TextColor.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "NSColor+TextColor.m"; sourceTree = "<group>"; };
@@ -314,7 +319,9 @@
 				F234C0150810E9B700175D50 /* DYImageCache.h */,
 				F234C0160810E9B700175D50 /* DYImageCache.m */,
 				8D0DCF99789D4553B4FF8300 /* DYCHDKRaw.h */,
+				ADAB2388F4344B338054AF00 /* DYImageSource.h */,
 				8D0DCF99789D4553B4FF8301 /* DYCHDKRaw.m */,
+				ADAB2388F4344B338054AF01 /* DYImageSource.m */,
 				F2AE88E707EB877D008F2193 /* DirBrowserDelegate.h */,
 				F2AE88E807EB877D008F2193 /* DirBrowserDelegate.m */,
 				F2AE890C07EB9BB7008F2193 /* CreeveyController.h */,
@@ -527,6 +534,7 @@
 				F2A6DA5E2B3F7E01009D0B31 /* NSMutableArray+DYMovable.h in Headers */,
 				F234C0170810E9B700175D50 /* DYImageCache.h in Headers */,
 				8D0DCF99789D4553B4FF8302 /* DYCHDKRaw.h in Headers */,
+				ADAB2388F4344B338054AF02 /* DYImageSource.h in Headers */,
 				F28CA6B1085DF4590045386B /* NSIndexSetSymDiffExtension.h in Headers */,
 				F2FE4FB808842F3500550533 /* jpeglib.h in Headers */,
 				F2FE4FB908842F3500550533 /* jmorecfg.h in Headers */,
@@ -669,6 +677,7 @@
 			files = (
 				C7F02A9B50D8473A8AB60006 /* ThumbnailProvider.m in Sources */,
 				C7F02A9B50D8473A8AB60007 /* DYCHDKRaw.m in Sources */,
+				ADAB2388F4344B338054AF04 /* DYImageSource.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -691,6 +700,7 @@
 				F2FFD7C92B2805C100036217 /* dcraw.c in Sources */,
 				F234C0180810E9B700175D50 /* DYImageCache.m in Sources */,
 				8D0DCF99789D4553B4FF8303 /* DYCHDKRaw.m in Sources */,
+				ADAB2388F4344B338054AF03 /* DYImageSource.m in Sources */,
 				F28CA6B2085DF4590045386B /* NSIndexSetSymDiffExtension.m in Sources */,
 				F2FE4FCA08842F5500550533 /* DYJpegtran.m in Sources */,
 				F23F405B2B81979E0048E5A4 /* NSColor+TextColor.m in Sources */,

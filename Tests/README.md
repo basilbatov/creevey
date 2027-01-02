@@ -3,7 +3,7 @@
 Run `Tests/run-viewer-tests.sh` from a macOS desktop session with Xcode installed.
 The script makes a Release build under `build/`, then links the app's compiled
 objects into one executable per test case. Each case uses an invisible AppKit
-window and generated TIFF, Bayer DNG, CHDK and JPEG fixtures. No photo library is needed.
+window and generated TIFF, Bayer DNG, CHDK, X3F and JPEG fixtures. No photo library is needed.
 
 The script prints each passing suite and stops on failure. Include the relevant
 suite names, macOS version, and Xcode version in the pull request. The tests send
@@ -22,7 +22,7 @@ xcrun clang -fobjc-arc -fmodules -framework Cocoa -framework QuickLookThumbnaili
 build/CheckFinderThumbnails
 ```
 
-The check requests thumbnails through the macOS service for fresh CHDK files
+The check requests thumbnails through the macOS service for fresh CHDK and X3F files
 at 1× and 2×. It verifies the aspect ratio, pixel dimensions and colors on
 both sides of each image. Pass a photo path to request a thumbnail for that
 file and report its dimensions. In Finder, check that the thumbnail appears
@@ -33,6 +33,7 @@ with **Show icon preview** enabled and that double-click still opens the viewer.
 | Suite | Automated checks | Useful manual evidence |
 | --- | --- | --- |
 | ViewerTests | Open a folder list and navigate forward and back | Open a folder from Finder |
+| X3FTests | Select the largest JPEG, read EXIF and capture time, rotate the filmstrip and slideshow, zoom to full size, reject broken directories | Compare a portrait and a landscape photo in Finder and the viewer |
 | CHDKTests | Headerless IXUS RAW with and without a companion JPEG, Bayer colors, rotation, EXIF, browser and filmstrip previews, full-size zoom, mismatched JPEG, renamed DNG, native header and invalid inputs | Open a portrait pair and a standalone CRW from the camera. Check the crop and zoom into fine detail |
 | FitTests | Compiled Slideshow settings, reset on and off, Apply Settings, `*`, and upgrades with either original sizing option | Relaunch after zooming in and check the sizing controls |
 | MetadataTests | TIFF and DNG camera, lens, focal lengths, exposure, ISO, metering, white balance, dimensions, missing file, and navigation with the built-in info panel visible | Press `I` to cycle to EXIF and compare a camera-original RAW file with the camera settings |

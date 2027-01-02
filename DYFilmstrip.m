@@ -3,6 +3,7 @@
 #import <sys/stat.h>
 #import "DYCarbonGoodies.h"
 #import "DYCHDKRaw.h"
+#import "DYImageSource.h"
 
 @interface DYFilmstripItem : NSCollectionViewItem
 @end
@@ -119,7 +120,7 @@ static void StoreThumbnail(NSURLCache *cache, NSURLRequest *key, CGImageRef imag
 
 static CGImageRef CreateImageIOThumbnail(NSURL *url) {
 	NSDictionary *options = @{(__bridge NSString *)kCGImageSourceShouldCache: @NO};
-	CGImageSourceRef source = CGImageSourceCreateWithURL((__bridge CFURLRef)url, (__bridge CFDictionaryRef)options);
+	CGImageSourceRef source = DYCreateImageSourceWithURL(url, (__bridge CFDictionaryRef)options);
 	if (!source) return NULL;
 	// Prefer the camera's preview. Forcing a new thumbnail can develop the
 	// entire RAW file just to paint a 104-point cell.

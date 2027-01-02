@@ -202,8 +202,9 @@ NSMutableAttributedString* Fileinfo2EXIFString(NSString *origPath, DYImageCache 
 			}
 			CFRelease(t);
 		}
-		// CHDK sensor dumps can be displayed independently of NSImage's type list.
+		// The viewer handles these formats independently of NSImage’s type list.
 		[filetypes addObject:@"crw"];
+		[filetypes addObject:@"x3f"];
 		_revealedDirectories = [[NSMutableSet alloc] initWithObjects:[NSURL fileURLWithPath:(@"~/Desktop/").stringByResolvingSymlinksInPath isDirectory:YES], nil];
 		fileextensions = [filetypes.allObjects sortedArrayUsingSelector:@selector(caseInsensitiveCompare:)];
 		creeveyWindows = [[NSMutableArray alloc] initWithCapacity:5];
@@ -1453,6 +1454,7 @@ NSDirectoryEnumerator *CreeveyEnumerator(NSString *path, BOOL recurseSubfolders)
 			}
 		}
 		if (!filetypeDescriptions[@"crw"]) filetypeDescriptions[@"crw"] = @"Canon RAW / CHDK";
+		filetypeDescriptions[@"x3f"] = @"Sigma X3F";
 	}
 	if ([tableColumn.identifier isEqualToString:@"enabled"]) return @([filetypes containsObject:fileextensions[row]]);
 	if ([tableColumn.identifier isEqualToString:@"description"]) return filetypeDescriptions[fileextensions[row]];

@@ -1,6 +1,7 @@
 // Run separately with the Phoenix Slides Quick Look extension installed.
 @import QuickLookThumbnailing;
 #import "CHDKFixture.h"
+#import "X3FFixture.h"
 
 static BOOL CheckThumbnail(NSURL *url, NSUInteger scale, BOOL fixture) {
 	QLThumbnailGenerationRequest *request = [[QLThumbnailGenerationRequest alloc]
@@ -32,13 +33,16 @@ int main(int argc, const char *argv[]) {
 		if (argc > 1) return CheckThumbnail([NSURL fileURLWithPath:@(argv[1])], 2, NO) ? 0 : 1;
 		// Distinct URLs keep a cached result at one scale from masking bugs at the other.
 		for (NSUInteger scale = 1; scale <= 2; scale++) {
-			NSString *name = [NSUUID.UUID.UUIDString stringByAppendingPathExtension:@"CRW"];
-			NSURL *url = [NSURL fileURLWithPath:[NSTemporaryDirectory() stringByAppendingPathComponent:name]];
-			if (![SensorDump() writeToURL:url atomically:YES]) return 1;
-			@try {
-				if (!CheckThumbnail(url, scale, YES)) return 1;
-			} @finally {
-				[NSFileManager.defaultManager removeItemAtURL:url error:NULL];
+			for (NSString *ext in @[@"CRW", @"X3F"]) {
+				NSString *name = [NSUUID.UUID.UUIDString stringByAppendingPathExtension:ext];
+				NSURL *url = [NSURL fileURLWithPath:[NSTemporaryDirectory() stringByAppendingPathComponent:name]];
+				NSData *fixture = [ext isEqualToString:@"X3F"] ? X3FFixture(1) : SensorDump();
+				if (![fixture writeToURL:url atomically:YES]) return 1;
+				@try {
+					if (!CheckThumbnail(url, scale, YES)) return 1;
+				} @finally {
+					[NSFileManager.defaultManager removeItemAtURL:url error:NULL];
+				}
 			}
 		}
 	}
