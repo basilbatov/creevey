@@ -9,6 +9,7 @@
 
 #import "DYImageCache.h"
 #import "DYCarbonGoodies.h"
+#import "DYCHDKRaw.h"
 #import <sys/stat.h>
 
 #define N_StringFromFileSize_UNITS 3
@@ -40,6 +41,8 @@ static unsigned short CGImageSourceOrientationAtIndex(CGImageSourceRef src, size
 }
 
 static CGImageSourceRef CGImageSourceCreateFromPath(NSString *path) {
+	DYCHDKRaw *raw = [DYCHDKRaw rawAtPath:path];
+	if (raw) return [raw createImageSource];
 	NSData *data = [NSData dataWithContentsOfFile:path options:NSDataReadingMappedIfSafe error:NULL];
 	if (data) return CGImageSourceCreateWithData((__bridge CFDataRef)data, NULL);
 	return NULL;
@@ -418,6 +421,19 @@ static void ScaleCGImage(CGImageSourceRef orig, CGSize boundingSize, DYImageInfo
 		return;  // nsimage crashes on zero-length files
 	NSString *path = imgInfo.path;
 	NSString *ext = path.pathExtension.lowercaseString;
+	if (_fastThumbnails) {
+		DYCHDKRaw *raw = [DYCHDKRaw rawAtPath:path];
+		if (raw) {
+			CGImageRef thumb = [raw createThumbnail:boundingSize.width applyOrientation:NO];
+			if (thumb) {
+				imgInfo.image = [[NSImage alloc] initWithCGImage:thumb size:NSZeroSize];
+				imgInfo->pixelSize = raw.pixelSize;
+				imgInfo->exifOrientation = [raw.properties[(id)kCGImagePropertyOrientation] unsignedShortValue];
+				CGImageRelease(thumb);
+			}
+			return;
+		}
+	}
 	char *data;
 	size_t len;
 	unsigned short thumbW, thumbH, rawW, rawH, orientation;

@@ -7,6 +7,7 @@
 
 #import "CreeveyMainWindowController.h"
 #import "DYCarbonGoodies.h"
+#import "DYCHDKRaw.h"
 #import "NSMutableArray+DYMovable.h"
 #import "DirBrowserDelegate.h"
 #import "DYFileWatcher.h"
@@ -90,6 +91,12 @@ static time_t ExifDateFromFile(NSString *s) {
 	BOOL w = [seen containsObject:s];
 	[seen addObject:s];
 #endif
+	DYCHDKRaw *raw = [DYCHDKRaw rawAtPath:s];
+	if (raw) {
+		if (raw.jpegPath && (t = ExifDatetimeForFile(raw.jpegPath.fileSystemRepresentation, JPEG)) != -1) return t;
+		struct stat info;
+		return stat(c, &info) ? -1 : info.st_mtime;
+	}
 	if (IsRaw(x) &&
 		(t = ExifDateFromRawFile(c)) != -1) {
 #ifdef LOGSORT
@@ -1009,7 +1016,10 @@ NSComparator ComparatorForSortOrder(short sortOrder) {
 					fileSize = buf.st_size;
 				else
 					fileSize = 0;
-				if (IsNotCGImage(theFile.pathExtension.lowercaseString)) {
+				DYCHDKRaw *raw = [DYCHDKRaw rawAtPath:theFile];
+				if (raw) {
+					pixelSize = raw.pixelSize;
+				} else if (IsNotCGImage(theFile.pathExtension.lowercaseString)) {
 					NSImage *img = [[NSImage alloc] initByReferencingFile:theFile];
 					pixelSize = img ? img.size : NSZeroSize;
 				} else {

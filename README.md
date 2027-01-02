@@ -47,6 +47,21 @@ previews when available. It keeps small previews between launches with a
 
 See the [testing guide](Tests/README.md) for checks and pull request notes.
 
+## Canon CHDK photos
+
+Open a folder or use **Open With → Phoenix Slides** on a `.CRW` file.
+The viewer supports the headerless 12-bit files from the DIGITAL IXUS 100 IS
+(PowerShot SD780 IS). It recognizes the 18,653,760-byte sensor layout and
+renders the 4000 × 3000 photo in memory. No conversion or companion file is
+required. The viewer estimates white balance, so colors can differ from
+the camera JPEG.
+
+Keep `IMG_1234.JPG` beside `CRW_1234.CRW` for automatic rotation, shooting
+details and quicker thumbnails. Phoenix Slides checks that the JPEG is a
+4000 × 3000 Canon image saved within ten seconds of the RAW. Without a
+match, it uses the RAW file's modification time for date sorting. The
+slideshow and loupe always display the RAW image.
+
 ## Localization
 
 If anyone wants to help translate to any currently supported or new languages,
@@ -58,7 +73,7 @@ and massaging those results. (I don't actually speak Italian!)
 The master branch will generally require the latest version of Xcode.
 
 Run `Tests/run-viewer-tests.sh` in a macOS desktop session to build a
-separate Release copy and exercise the viewer with generated TIFF and DNG
+separate Release copy and exercise the viewer with generated TIFF, DNG and CHDK
 files. This build uses a macOS 12 deployment target and a separate bundle
 identifier for local testing. The app is in
 `build/DerivedData/Build/Products/Release/Phoenix Slides.app`.

@@ -9,6 +9,7 @@
 
 #import "DYExiftags.h"
 #import "DYCarbonGoodies.h"
+#import "DYCHDKRaw.h"
 #import "dcraw.h"
 @import ImageIO;
 
@@ -92,6 +93,8 @@ static void appendprops(NSMutableString *result, unsigned char *data, int len, B
 
 
 static NSDictionary *ImageProperties(NSString *path) {
+	DYCHDKRaw *raw = [DYCHDKRaw rawAtPath:path];
+	if (raw) return raw.properties;
 	NSURL *url = [NSURL fileURLWithPath:path isDirectory:NO];
 	NSDictionary *options = @{(__bridge NSString *)kCGImageSourceShouldCache: @NO};
 	CGImageSourceRef source = CGImageSourceCreateWithURL((__bridge CFURLRef)url, (__bridge CFDictionaryRef)options);

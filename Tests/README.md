@@ -3,7 +3,7 @@
 Run `Tests/run-viewer-tests.sh` from a macOS desktop session with Xcode installed.
 The script makes a Release build under `build/`, then links the app's compiled
 objects into one executable per test case. Each case uses an invisible AppKit
-window and generated TIFF and Bayer DNG fixtures. No photo library is needed.
+window and generated TIFF, Bayer DNG, CHDK and JPEG fixtures. No photo library is needed.
 
 The script prints each passing suite and stops on failure. Include the relevant
 suite names, macOS version, and Xcode version in the pull request. The tests send
@@ -13,6 +13,7 @@ and the system menu bar still warrant manual checks.
 | Suite | Automated checks | Useful manual evidence |
 | --- | --- | --- |
 | ViewerTests | Open a folder list and navigate forward and back | Open a folder from Finder |
+| CHDKTests | Headerless IXUS RAW with and without a companion JPEG, Bayer colors, rotation, EXIF, browser and filmstrip previews, full-size zoom, mismatched JPEG, renamed DNG, native header and invalid inputs | Open a portrait pair and a standalone CRW from the camera. Check the crop and zoom into fine detail |
 | FitTests | Compiled Slideshow settings, reset on and off, Apply Settings, `*`, and upgrades with either original sizing option | Relaunch after zooming in and check the sizing controls |
 | MetadataTests | TIFF and DNG camera, lens, focal lengths, exposure, ISO, metering, white balance, dimensions, missing file, and navigation with the built-in info panel visible | Press `I` to cycle to EXIF and compare a camera-original RAW file with the camera settings |
 | CaptionTests | One-based position, filename changes, deletion, resizing, and `N` | Show a long filename and a selected subset |
@@ -67,7 +68,7 @@ previews, storage and the system file cache.
 
 ## Local checks
 
-On macOS 27.2.1 (Apple silicon) with Xcode 27.2, all seven suites passed in
+On macOS 27.2.1 (Apple silicon) with Xcode 27.2, all eight suites passed in
 the combined Release build. Each of the six combinations above also built
 and passed its corresponding suites. The fit suite ran in three configurations
 covering clean settings and both upgrade paths. The isolated filmstrip test
@@ -76,5 +77,6 @@ approaches to the top edge. A recording on a physical display would help
 confirm how the menu bar behaves with an actual pointer.
 
 The initial build also passed manual checks of the zoom reset and EXIF
-display with Panasonic RW2 photos. The automated RAW fixture is a synthetic
-DNG. Camera support depends on the ImageIO version shipped with macOS.
+display with Panasonic RW2 photos. The CHDK suite also checks rendered
+pixels in a desktop graphics session. Its red and blue sensor pattern must
+be visible in the slideshow even when the companion JPEG is entirely black.

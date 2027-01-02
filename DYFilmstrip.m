@@ -2,6 +2,7 @@
 #import <CommonCrypto/CommonDigest.h>
 #import <sys/stat.h>
 #import "DYCarbonGoodies.h"
+#import "DYCHDKRaw.h"
 
 @interface DYFilmstripItem : NSCollectionViewItem
 @end
@@ -116,18 +117,10 @@ static void StoreThumbnail(NSURLCache *cache, NSURLRequest *key, CGImageRef imag
 	[cache storeCachedResponse:[[NSCachedURLResponse alloc] initWithResponse:response data:data] forRequest:key];
 }
 
-@implementation DYFilmstrip (ImageIO)
-+ (NSImage *)imageIOThumbnailAtURL:(NSURL *)url cache:(NSURLCache *)cache {
-	NSURLRequest *key = cache ? ThumbnailKey(url) : nil;
-	CGImageRef cached = key ? CopyCachedThumbnail(cache, key) : NULL;
-	if (cached) {
-		NSImage *result = [[NSImage alloc] initWithCGImage:cached size:NSZeroSize];
-		CGImageRelease(cached);
-		return result;
-	}
+static CGImageRef CreateImageIOThumbnail(NSURL *url) {
 	NSDictionary *options = @{(__bridge NSString *)kCGImageSourceShouldCache: @NO};
 	CGImageSourceRef source = CGImageSourceCreateWithURL((__bridge CFURLRef)url, (__bridge CFDictionaryRef)options);
-	if (!source) return nil;
+	if (!source) return NULL;
 	// Prefer the camera's preview. Forcing a new thumbnail can develop the
 	// entire RAW file just to paint a 104-point cell.
 	NSDictionary *settings = @{
@@ -146,8 +139,24 @@ static void StoreThumbnail(NSURLCache *cache, NSURLRequest *key, CGImageRef imag
 		thumb = CGImageSourceCreateThumbnailAtIndex(source, index, (__bridge CFDictionaryRef)fallback);
 	}
 	CFRelease(source);
+	return thumb;
+}
+
+@implementation DYFilmstrip (ImageIO)
++ (NSImage *)imageIOThumbnailAtURL:(NSURL *)url cache:(NSURLCache *)cache {
+	DYCHDKRaw *raw = [DYCHDKRaw rawAtPath:url.path];
+	// A paired CRW can reuse the camera JPEG's cached preview. If the JPEG
+	// changes or disappears, the key changes before we consult the cache.
+	NSURL *preview = raw.jpegPath ? [NSURL fileURLWithPath:raw.jpegPath] : url;
+	NSURLRequest *key = cache ? ThumbnailKey(preview) : nil;
+	CGImageRef thumb = key ? CopyCachedThumbnail(cache, key) : NULL;
+	if (!thumb) {
+		thumb = raw && !raw.jpegPath ? [raw createThumbnail:200 applyOrientation:YES] : CreateImageIOThumbnail(preview);
+		if (thumb && key) StoreThumbnail(cache, key, thumb);
+		// Never store RAW pixels under the key of a damaged JPEG.
+		if (!thumb && raw.jpegPath) thumb = [raw createThumbnail:200 applyOrientation:YES];
+	}
 	if (!thumb) return nil;
-	if (key) StoreThumbnail(cache, key, thumb);
 	NSImage *image = [[NSImage alloc] initWithCGImage:thumb size:NSZeroSize];
 	CGImageRelease(thumb);
 	return image;
