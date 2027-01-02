@@ -18,7 +18,7 @@ and the system menu bar still warrant manual checks.
 | CaptionTests | One-based position, filename changes, deletion, resizing, and `N` | Show a long filename and a selected subset |
 | LoupeTests | Drag, navigate both ways across different sizes, rotate, flip, try 2× and release before or after a full-size decode | Record a burst comparison with an off-center subject |
 | DrawerTests | Right-edge trigger, panel bounds, refresh during navigation, and dismissal | Navigate between files with different exposures |
-| FilmstripTests | Exact-edge and simulated notch approaches, DNG thumbnail size, bounded scrolling, short lists, clicks without recentering, arrow navigation, dismissal and presentation flags | Scroll to each end, click nearby images, then press an arrow key. Check the menu bar after leaving full screen |
+| FilmstripTests | Exact-edge and simulated notch approaches, DNG thumbnail size, preloading, cache reuse and invalidation, rapid and bounded scrolling, short lists, clicks without recentering, arrow navigation, dismissal and presentation flags | Scroll to each end, click nearby images, then press an arrow key. Check the menu bar after leaving full screen |
 
 ## Review one feature at a time
 
@@ -34,7 +34,7 @@ then run `Tests/run-viewer-tests.sh`. Skip commits already merged upstream.
 | Filename and position | `git cherry-pick 73bd767 9f52d89` |
 | Press-and-hold loupe | `git cherry-pick 73bd767 8e7cbc2 447162b 3e927b8` |
 | EXIF drawer | `git cherry-pick 73bd767 b5d6e58 f58c1e5 ad19dd9 02d9d46` |
-| Filmstrip | `git cherry-pick 73bd767 ad19dd9 e817908 5a60ce9` |
+| Filmstrip | `git cherry-pick 73bd767 ad19dd9 e817908 5a60ce9 b125adb` |
 
 The first commit in every row provides the test harness. The loupe uses the
 fit reset. Both panels use shared edge tracking (`ad19dd9`), and the drawer
@@ -50,6 +50,20 @@ The RAW metadata change uses ImageIO in the existing information views.
 The camera details can be checked in the slideshow using `I` without
 installing the drawer. The existing JPEG and HEIF metadata readers remain
 in place.
+
+## Filmstrip performance
+
+To compare builds, open the same RAW folder at the same image and window
+width. Measure from the top-edge event until all fully visible thumbnails
+have images. Test a fresh cache, reopening in the same slideshow, then
+quitting and relaunching with the cache in place. These times measure
+image availability separately from the 180 ms slide animation.
+
+A local Release run with 13 fully visible thumbnails in a 1600-point
+window and 56 Panasonic RW2 files took 12.26 s before the change and
+0.65 s with an empty thumbnail cache. The same row took 7 ms on reopening
+and 36 ms in a new process. Results vary with image format, embedded
+previews, storage and the system file cache.
 
 ## Local checks
 

@@ -40,6 +40,11 @@ Press `N` to hide or show it.
   Full-screen mode reserves the top edge for the filmstrip. The
   menu bar returns when you leave full-screen viewing.
 
+The filmstrip prepares nearby thumbnails in the background and uses camera
+previews when available. It keeps small previews between launches with a
+128 MiB disk budget. To clear them, quit Phoenix Slides and remove only
+`~/Library/Caches/net.blyt.phoenixslides/Filmstrip`. Your photos stay in place.
+
 See the [testing guide](Tests/README.md) for checks and pull request notes.
 
 ## Localization
